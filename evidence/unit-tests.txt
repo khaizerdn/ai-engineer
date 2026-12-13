@@ -1,0 +1,84 @@
+# npm test  (2026-12-13 10:50)
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v5.1.2 /Users/khaizerdn/Documents/github/ai-engineer
+
+ ✓ tests/core/dates.test.ts > parseDate > reads every format in the sample export 2ms
+ ✓ tests/core/dates.test.ts > parseDate > reads other common export formats 1ms
+ ✓ tests/core/dates.test.ts > parseDate > reads Excel day numbers 0ms
+ ✓ tests/core/dates.test.ts > parseDate > uses the date order only when a value could go either way 0ms
+ ✓ tests/core/dates.test.ts > parseDate > rejects dates that do not exist or are not dates 0ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > settles month-first from a value like 11/18/2026 1ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > settles day-first from a value like 18/11/2026 0ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > falls back to settings and counts ambiguous values when the file gives no clue 0ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > notices a file that mixes both orders 0ms
+ ✓ tests/core/dates.test.ts > day helpers > round-trips ISO dates and formats them unambiguously 0ms
+ ✓ tests/core/dates.test.ts > day helpers > uses the local calendar date for today, not UTC 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > accounts for every one of the 47 rows 2ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > makes one list per hiring manager, with Unassigned last 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > works out month-first dates from the file itself 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > flags 'finished the assessment, nobody called' after 2 days 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > flags 'invited to interview, never booked' after 3 days 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > flags anyone in one status for more than a week 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > never lists rejected candidates 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > puts candidates with no date under 'needs a date' instead of dropping them 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > puts candidates with no hiring manager in Unassigned 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > merges Hana Lee's identical rows into one 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > uses the most recent row when two rows for the same job disagree, and says so 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > keeps each of Lena Lee's three applications and links them 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > sorts each list by longest wait first 0ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > addresses the manager and lists every stuck candidate with days and next step 3ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > mentions a candidate's other applications 0ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > writes a different note for Unassigned candidates 0ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > says so when nobody is stuck 0ms
+ ✓ tests/core/email-and-rules.test.ts > .eml files > open as unsent drafts with CRLF line endings 0ms
+ ✓ tests/core/email-and-rules.test.ts > .eml files > cannot be broken by line breaks hidden in a name 0ms
+ ✓ tests/core/email-and-rules.test.ts > .eml files > encodes non-English characters in the subject 0ms
+ ✓ tests/core/email-and-rules.test.ts > .eml files > leaves out the To: line when there is no valid address 0ms
+ ✓ tests/core/email-and-rules.test.ts > rules file > the built-in rules are valid 1ms
+ ✓ tests/core/email-and-rules.test.ts > rules file > explains a broken rules file in plain English 1ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > finds the right columns by name 3ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > reports the extra columns and ignores them 1ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > handles quotes and commas inside cells 0ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > understands other header spellings 0ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > accepts a customer's own column names from the rules 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > still accounts for every row 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > sets aside a row with no name and no email, and says which row 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > puts a candidate with no hiring manager in Unassigned 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > lists a candidate with no date under 'needs a date' 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > uses the general rule for a blank status and reports it 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > uses the general rule for a status it doesn't know, and reports it 0ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > treats '  dana wu ' and 'Dana Wu' as the same manager 1ms
+ ✓ tests/core/messy.test.ts > missing or blank fields > reads a row with a missing last cell 0ms
+ ✓ tests/core/messy.test.ts > dates in more than one format > works out that this file is day-first 0ms
+ ✓ tests/core/messy.test.ts > dates in more than one format > reads text dates, timestamps and Excel day numbers 0ms
+ ✓ tests/core/messy.test.ts > dates in more than one format > lists unreadable, impossible and future dates under 'needs a date', with reasons 0ms
+ ✓ tests/core/messy.test.ts > dates in more than one format > warns when it has to guess the date order 0ms
+ ✓ tests/core/messy.test.ts > dates in more than one format > reads a semicolon-separated, UTF-8 BOM file from European Excel 1ms
+ ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > merges identical rows even when the email's capitals differ 1ms
+ ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > keeps the most recent of two disagreeing rows, and explains the choice 0ms
+ ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > keeps both of Lena Lee's jobs, each with its own manager, linked together 0ms
+ ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > still balances 0ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > treats an empty file as 'nothing to send', not an error 0ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > treats a header-only file as 'nothing to send' 1ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > treats a file of only blank lines as empty 0ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > explains a missing required column in plain English 1ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > refuses an Excel file with instructions to save as CSV 0ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > refuses a PDF 0ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > reads an older Excel CSV that is not UTF-8, and says so 1ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > reads a text file with no header row as a missing-columns problem, not a crash 0ms
+ ✓ tests/core/messy.test.ts > other safety checks > warns when the export looks old compared with the date days are counted to 1ms
+ ✓ tests/core/messy.test.ts > other safety checks > never lists a candidate in two places 1ms
+ ✓ tests/core/messy.test.ts > other safety checks > changing a threshold changes who is stuck 1ms
+stdout | tests/core/large.test.ts > a very large file > handles 12,000 messy rows quickly and accounts for every one
+12,000 rows analysed in 128 ms
+
+ ✓ tests/core/large.test.ts > a very large file > handles 12,000 messy rows quickly and accounts for every one 155ms
+
+ Test Files  5 passed (5)
+      Tests  68 passed (68)
+   Start at  10:50:47
+   Duration  385ms (import 56%, tests 27%, transform 14%, worker 2%)
+

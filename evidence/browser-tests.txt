@@ -1,0 +1,14 @@
+# npm run test:e2e  (2026-12-13 10:50)
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/app.spec.ts:16:3 › stuck candidates page › sample file: one list per manager, copy and download the email (1.2s)
+  ✓  2 [chromium] › tests/e2e/app.spec.ts:53:3 › stuck candidates page › messy file: lists still appear and every problem is explained (312ms)
+  ✓  3 [chromium] › tests/e2e/app.spec.ts:63:3 › stuck candidates page › columns in another order with extra columns (286ms)
+  ✓  4 [chromium] › tests/e2e/app.spec.ts:70:3 › stuck candidates page › empty file says there is nothing to send (211ms)
+  ✓  5 [chromium] › tests/e2e/app.spec.ts:76:3 › stuck candidates page › an Excel file gets a plain-English explanation (173ms)
+  ✓  6 [chromium] › tests/e2e/app.spec.ts:82:3 › stuck candidates page › a missing column gets a plain-English explanation (181ms)
+12,000-row file shown in 223 ms
+  ✓  7 [chromium] › tests/e2e/app.spec.ts:88:3 › stuck candidates page › 12,000-row file loads and stays usable (369ms)
+
+  7 passed (8.4s)
