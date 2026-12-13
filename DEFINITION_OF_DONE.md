@@ -58,6 +58,5 @@ A candidate is **stuck** when the next step is ours (the company's), and it has 
 3. Who owns the **Electrician** candidates? None of them has a hiring manager in the export.
 4. **Calendar days or working days?** Are 2 and 3 days right for "nobody called" and "never booked"?
 5. Where do the hiring managers' **email addresses** come from? The export has only their names (the Email column is the candidate's). Can the Discovered export include a **Hiring Manager Email** column? Then the To: line could be filled in for her instead of typed each week.
-6. Is the export **last week's applicants only**, or everyone still open? Someone stuck for a month may not be in a "last week" export at all.
-7. When the same candidate appears twice for the same job with different statuses, which one is right? The most recent date is my assumption.
-8. Should **Offer Sent** with no answer count as stuck, and after how long?
+6. When the same candidate appears twice for the same job with different statuses, which one is right? The most recent date is my assumption.
+7. Should **Offer Sent** with no answer count as stuck, and after how long?

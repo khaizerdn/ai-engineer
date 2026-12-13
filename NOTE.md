@@ -2,7 +2,7 @@
 
 ## Next, if this were a real customer
 
-1. **Ask the eight questions** in [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) before writing more code. Two of them could change the output:
+1. **Ask the seven questions** in [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) before writing more code. Two of them could change the output:
    - Is "Send Assessment" waiting on us or on the candidate?
    - Who owns the Electrician candidates?
 2. **Remove the export step.** Read candidates straight from Discovered's own data on a Monday-morning schedule, instead of the office manager downloading and uploading a spreadsheet.
