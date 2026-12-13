@@ -28,6 +28,7 @@ export { buildXlsx, safeSheetName, XLSX_MIME, type XlsxCell, type XlsxSheet } fr
 export {
   alsoAppliedText,
   candidateSheet,
+  matchesSearch,
   nextActionText,
   notesText,
   TYPE_LABELS,

@@ -109,3 +109,40 @@ function exportFileName(managerName: string, asOf: DayNumber, label: string, ext
     .trim();
   return `${label}${name ? ` - ${name}` : ""} - ${dayToISO(asOf)}.${ext}`;
 }
+
+/** Lower case, accents removed: "Zoë" and "zoe" match. */
+function fold(value: string): string {
+  return value.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+}
+
+/** Everything the table shows for a candidate, as one string to search in. */
+function searchableText(a: ClassifiedApplication): string {
+  return fold(
+    [
+      a.name,
+      a.email,
+      a.job,
+      a.manager || "Unassigned",
+      TYPE_LABELS[a.verdict.kind],
+      a.status,
+      statusDateText(a),
+      nextActionText(a),
+      whyText(a),
+      scoreText(a),
+      alsoAppliedText(a),
+      notesText(a),
+      String(a.row),
+    ].join("\n"),
+  );
+}
+
+/**
+ * The search box: a candidate matches when every word typed appears somewhere in their row
+ * (name, email, job, manager, type, status, next action, and so on). Case and accents don't matter.
+ */
+export function matchesSearch(a: ClassifiedApplication, query: string): boolean {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = searchableText(a);
+  return words.every((w) => text.includes(w));
+}

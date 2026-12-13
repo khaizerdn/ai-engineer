@@ -154,6 +154,43 @@ test.describe("stuck candidates page", () => {
     await expect(page.getByText("Nothing is uploaded")).toBeVisible();
   });
 
+  test("search narrows the table; the toolbar has two rows", async ({ page }) => {
+    await page.goto("/");
+    await page.getByTestId("try-sample").click();
+    const rows = page.getByTestId("candidate-table").locator("tbody tr");
+    await expect(rows).toHaveCount(44);
+
+    // Layout (1280px wide): search under the dropdown and filters, exactly as wide as the two;
+    // Settings and upload under Send in Gmail, right-aligned with it.
+    const box = async (id: string) => (await page.getByTestId(id).boundingBox())!;
+    const [select, search, gmail, settings, upload] = await Promise.all(
+      ["manager-select", "search", "open-gmail", "open-settings", "load-another"].map(box),
+    );
+    const filters = (await page.getByRole("group", { name: "Show" }).boundingBox())!;
+    expect(search.y).toBeGreaterThan(select.y + select.height);
+    expect(Math.abs(search.x - select.x)).toBeLessThan(1);
+    expect(Math.abs(search.x + search.width - (filters.x + filters.width))).toBeLessThan(1);
+    expect(settings.y).toBeGreaterThan(gmail.y + gmail.height);
+    expect(Math.abs(upload.x + upload.width - (gmail.x + gmail.width))).toBeLessThan(1);
+
+    // Every word must match, in any column; the filter counts follow the search.
+    await page.getByTestId("search").fill("lopez");
+    await expect(rows).toHaveCount(6);
+    await expect(page.getByTestId("type-stuck")).toContainText("5");
+    await page.getByTestId("search").fill("lopez office");
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText("Kai Lopez");
+    await page.getByTestId("search").fill("nobody-has-this");
+    await expect(page.getByTestId("candidate-table")).toContainText('No candidates match "nobody-has-this".');
+
+    // The clear button and Escape both reset it.
+    await page.getByRole("button", { name: "Clear search" }).click();
+    await expect(rows).toHaveCount(44);
+    await page.getByTestId("search").fill("kai");
+    await page.getByTestId("search").press("Escape");
+    await expect(rows).toHaveCount(44);
+  });
+
   test("the downloaded page is identical to the web page", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-11-30T12:00:00"));
     await page.goto("/");

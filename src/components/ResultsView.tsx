@@ -1,10 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Inbox, Settings as SettingsIcon, Upload, UserX, Users } from "lucide-react";
+import { Inbox, Search, Settings as SettingsIcon, Upload, UserX, Users, X } from "lucide-react";
 import type { AnalysisResult, ClassifiedApplication, ManagerReport } from "@/core/types";
 import { formatDay } from "@/core/dates";
+import { matchesSearch } from "@/core/table";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CandidateTable } from "@/components/CandidateTable";
 import { EmailActions } from "@/components/EmailActions";
@@ -123,17 +125,26 @@ export function ResultsView({
   const manager = managers.find((m) => managerValue(m) === selected) ?? null;
   const scope = useMemo(() => (manager ? [manager] : managers), [manager, managers]);
 
+  // The search narrows the table and its counts. Emails and downloads ignore it: a half-typed
+  // search should never shrink what a manager is sent.
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
+
   const counts = useMemo(() => {
     const c = {} as Record<TypeFilter, number>;
-    for (const t of TYPE_FILTERS) c[t.key] = scope.reduce((n, m) => n + rowsOf(m, t.key).length, 0);
+    for (const t of TYPE_FILTERS) {
+      c[t.key] = scope.reduce((n, m) => n + rowsOf(m, t.key).filter((a) => matchesSearch(a, query)).length, 0);
+    }
     return c;
-  }, [scope]);
+  }, [scope, query]);
 
   const rows = useMemo(() => tableRows(scope, type), [scope, type]);
+  const shownRows = useMemo(() => (searching ? rows.filter((a) => matchesSearch(a, query)) : rows), [rows, query, searching]);
 
   const actionCount = (m: ManagerReport) => m.stuck.length + m.needsDate.length;
-  const emptyText =
-    type === "all"
+  const emptyText = searching
+    ? `No candidates match "${query.trim()}".`
+    : type === "all"
       ? `No candidates${manager ? ` for ${manager.name}` : ""}.`
       : `No candidates in "${TYPE_FILTERS.find((t) => t.key === type)!.label}"${manager ? ` for ${manager.name}` : ""}.`;
 
@@ -194,17 +205,20 @@ export function ResultsView({
       </h2>
 
       {/*
-        Phone: row 1 is the manager dropdown, then Download page and Send in Gmail; row 2 is the
-        filters (one line, scrolls sideways) with Settings and upload on the right. Wide screens (1280px+): one row.
+        Wide screens (1280px+), two rows: the manager dropdown and filters on the left with Download
+        page and Send in Gmail on the right; under them, the search (as wide as the dropdown and
+        filters together) with Settings and upload under Send in Gmail.
+        Phone: dropdown with the two buttons; the filters (one line, scrolls sideways); search with
+        Settings and upload.
       */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-4 py-3 sm:gap-3 sm:px-6 print:hidden">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-zinc-200 px-4 py-3 sm:gap-3 sm:px-6 xl:grid-cols-[auto_auto_minmax(0,1fr)_auto] print:hidden">
         {/* A downloaded page for one manager has nobody else to choose. */}
         {managers.length > (exported ? 1 : 0) && (
           <Select value={selected} onValueChange={setManagerChoice}>
             <SelectTrigger
               data-testid="manager-select"
               aria-label="Hiring manager"
-              className="order-1 h-9 min-w-0 flex-1 rounded-lg sm:max-w-72 xl:max-w-none xl:min-w-56 xl:flex-none"
+              className="col-start-1 row-start-1 h-9 w-full min-w-0 rounded-lg sm:max-w-72 xl:w-auto xl:max-w-none xl:min-w-56"
             >
               <SelectValue />
             </SelectTrigger>
@@ -227,43 +241,78 @@ export function ResultsView({
 
         {/* Download page, then Send in Gmail at the far right. */}
         {managers.length > 0 && !exported && (
-          <div className="order-2 flex shrink-0 items-center gap-2 sm:ml-auto xl:order-5">
+          <div className="col-start-2 row-start-1 flex shrink-0 items-center justify-end gap-2 xl:col-start-4">
             <EmailActions part="download" {...emailProps} />
             <EmailActions part="send" {...emailProps} />
           </div>
         )}
 
-        <div className="order-3 flex w-full min-w-0 items-center gap-2 xl:contents">
+        {managers.length > 0 && (
+          <div
+            role="group"
+            aria-label="Show"
+            className="col-span-2 row-start-2 flex min-w-0 flex-nowrap gap-1 justify-self-start overflow-x-auto rounded-xl bg-zinc-100 p-1 [scrollbar-width:none] max-xl:w-full xl:col-span-1 xl:col-start-2 xl:row-start-1 [&::-webkit-scrollbar]:hidden"
+          >
+            {TYPE_FILTERS.map((t) => {
+              const on = t.key === type;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-pressed={on}
+                  data-testid={`type-${t.key}`}
+                  onClick={() => setType(t.key)}
+                  className={cn(
+                    "flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm whitespace-nowrap transition-colors",
+                    on ? "bg-white font-medium text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900",
+                  )}
+                >
+                  {t.label}
+                  <span className={cn("tabular-nums", on ? "text-zinc-500" : "text-zinc-400")}>{num(counts[t.key])}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/*
+          Bottom row: search, then Settings and upload. Below 1280px it is one line of its own, so the
+          search takes all the room; on wide screens its two parts join the grid: the search under the
+          dropdown and filters (exactly as wide as the two together), the buttons under Send in Gmail.
+        */}
+        <div className="col-span-2 row-start-3 flex min-w-0 items-center gap-2 sm:gap-3 xl:contents">
           {managers.length > 0 && (
-            <div
-              role="group"
-              aria-label="Show"
-              className="flex min-w-0 flex-1 flex-nowrap gap-1 overflow-x-auto rounded-xl bg-zinc-100 p-1 [scrollbar-width:none] xl:order-2 xl:flex-none [&::-webkit-scrollbar]:hidden"
-            >
-              {TYPE_FILTERS.map((t) => {
-                const on = t.key === type;
-                return (
-                  <button
-                    key={t.key}
-                    type="button"
-                    aria-pressed={on}
-                    data-testid={`type-${t.key}`}
-                    onClick={() => setType(t.key)}
-                    className={cn(
-                      "flex h-7 shrink-0 items-center gap-1.5 rounded-lg px-3 text-sm whitespace-nowrap transition-colors",
-                      on ? "bg-white font-medium text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900",
-                    )}
-                  >
-                    {t.label}
-                    <span className={cn("tabular-nums", on ? "text-zinc-500" : "text-zinc-400")}>{num(counts[t.key])}</span>
-                  </button>
-                );
-              })}
+            <div className="relative min-w-0 flex-1 xl:col-span-2 xl:col-start-1 xl:row-start-2">
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
+              <Input
+                type="search"
+                data-testid="search"
+                aria-label="Search candidates"
+                placeholder="Search candidates…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+                className="h-9 rounded-lg pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden"
+              />
+              {searching && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  title="Clear search"
+                  className="absolute top-1/2 right-2 grid size-6 -translate-y-1/2 place-items-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+                >
+                  <X className="size-4" aria-hidden />
+                </button>
+              )}
             </div>
           )}
 
-          {/* Settings and upload sit right after the filters. */}
-          {!exported && <div className="ml-auto flex shrink-0 items-center gap-2 xl:order-3 xl:ml-0">{iconButtons}</div>}
+          {!exported && (
+            <div className="ml-auto flex shrink-0 items-center justify-end gap-2 xl:col-start-4 xl:row-start-2">
+              {iconButtons}
+            </div>
+          )}
         </div>
       </div>
 
@@ -299,7 +348,7 @@ export function ResultsView({
 
       {managers.length > 0 && (
         <section className="flex min-h-0 flex-1 flex-col" aria-label="Candidates">
-          <CandidateTable key={`${selected}-${type}`} rows={rows} emptyText={emptyText} />
+          <CandidateTable key={`${selected}-${type}`} rows={shownRows} emptyText={emptyText} />
         </section>
       )}
     </div>
