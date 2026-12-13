@@ -1,0 +1,10 @@
+Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+Ana Smith,ana.smith@example.com,Electrician,,Assessment Completed,2026-11-20,72
+Quinn Santos,quinn.santos@example.com,Office Assistant,Dana Wu,Send Assessment,,85
+,,Plumber,Mike Torres,Interview Requested,2026-11-10,
+Tom Reed,tom.reed@example.com,Plumber,Mike Torres,,2026-11-12,
+
+Lia Park,,Office Assistant,  dana wu ,Interview Requested,2026-11-20,
+Ben Ito,ben.ito@example.com,HVAC Technician,Mike Torres,Interview Scheduled,2026-11-25
+Cara Diaz,cara.diaz@example.com,HVAC Technician,Mike Torres,Phone Screen,2026-11-15,
+,,,,,,

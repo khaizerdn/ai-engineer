@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "customerName": "Home services customer (60 people)",
+  "dateOrder": "MDY",
+  "statuses": [
+    {
+      "name": "New candidate",
+      "aliases": ["New", "New applicant", "Applied"],
+      "stuckAfterDays": 7,
+      "reason": "Application not reviewed for more than a week",
+      "nextAction": "Review the application: send the assessment or decline"
+    },
+    {
+      "name": "Send Assessment",
+      "aliases": ["Assessment Sent", "Assessment Pending"],
+      "stuckAfterDays": 7,
+      "reason": "Assessment not sent or not done for more than a week",
+      "nextAction": "Check the assessment was sent, then remind the candidate or close"
+    },
+    {
+      "name": "Assessment Completed",
+      "aliases": ["Assessment Complete", "Assessment Done"],
+      "stuckAfterDays": 2,
+      "reason": "Finished the assessment, nobody has called",
+      "nextAction": "Call the candidate and invite them to interview"
+    },
+    {
+      "name": "Interview Requested",
+      "aliases": ["Interview Invited", "Invited to Interview"],
+      "stuckAfterDays": 3,
+      "reason": "Invited to interview, never booked",
+      "nextAction": "Call or text the candidate to book a time"
+    },
+    {
+      "name": "Interview Scheduled",
+      "aliases": ["Interview Booked"],
+      "stuckAfterDays": 7,
+      "reason": "No result recorded since the interview was booked",
+      "nextAction": "Record the outcome: offer, next round or decline"
+    },
+    {
+      "name": "Offer Sent",
+      "aliases": ["Offer Made", "Offer Extended"],
+      "stuckAfterDays": 7,
+      "reason": "No answer to the offer for more than a week",
+      "nextAction": "Call the candidate for a decision on the offer"
+    },
+    {
+      "name": "Rejected",
+      "aliases": ["Declined", "Not Selected", "Disqualified"],
+      "closed": true
+    },
+    {
+      "name": "Hired",
+      "aliases": ["Offer Accepted", "Started"],
+      "closed": true
+    },
+    {
+      "name": "Withdrawn",
+      "aliases": ["Candidate Withdrew", "Withdrew"],
+      "closed": true
+    }
+  ],
+  "unknownStatus": {
+    "stuckAfterDays": 7,
+    "reason": "In the same status for more than a week (status not recognised)",
+    "nextAction": "Check this candidate in Discovered and move them on"
+  },
+  "columnAliases": {},
+  "managerEmails": {}
+}
