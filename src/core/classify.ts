@@ -7,7 +7,7 @@ export interface ClassifyResult {
   issues: Issue[];
 }
 
-const NEEDS_DATE_REASON: Record<"missing" | "unreadable" | "future", string> = {
+export const NEEDS_DATE_REASON: Record<"missing" | "unreadable" | "future", string> = {
   missing: "No status date, so we can't tell how long they've waited",
   unreadable: "The status date can't be read, so we can't tell how long they've waited",
   future: "The status date is after the date days are counted up to",

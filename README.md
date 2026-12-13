@@ -41,7 +41,8 @@ The numbers on the pictures match the steps below.
    - **Download page** saves this screen as one web page (`.html`) for the manager you picked (or everyone, with **All managers**). It is the same screen, not a copy of it: the same filters, table and candidate details, without the buttons. It opens in any browser, works offline, and opens where you were.
    - If the page shows **Create all drafts in Gmail** above the table, one click saves every manager's email in your Gmail Drafts at once (see the optional setup below).
 5. Pick **Unassigned** from the dropdown. These candidates have no hiring manager in Discovered, so handle them yourself or forward them.
-6. The **Notes** column flags odd rows: a status the page doesn't recognise, a date it can't read, or duplicate rows merged into one. The gear icon opens **Settings**; the upload icon loads another file.
+6. The **About this file** line above the table says what happened to every row, for example "9 rows: 6 candidates · 2 blank rows skipped · 1 row with no name or email left out (row 4)". "Every row accounted for" means nothing went missing. **Details** lists every note about the file, with the row numbers to look at in the spreadsheet.
+7. The **Notes** column flags odd rows: a status the page doesn't recognise, a date it can't read, or duplicate rows merged into one. The gear icon opens **Settings**; the upload icon loads another file.
 
 **Your file stays on your computer.** The page reads it in your browser. Nothing is uploaded or saved anywhere else. The emails go only to your own Gmail, and only when you click a Gmail button.
 
@@ -75,6 +76,8 @@ The first click asks her to sign in with Google and allow "create drafts". The p
 | "Some columns are missing" | The file has no Status or Status Date column, so it isn't the applicant export. Export again. |
 | A candidate under "No status date" | Their Status Date is blank or can't be read. Check them in Discovered. |
 | "Nothing to send this week" | Nobody is stuck, or the file was empty. |
+| "row with no name or email left out" in About this file | That row has neither a candidate name nor an email, so it can't be listed. Check that row number in the spreadsheet. |
+| "Some rows may be missing: check the file by hand" | The row counts don't add up. This should never happen: check this week's file by hand and tell us. |
 
 ---
 
@@ -96,10 +99,13 @@ Other files to try are in [samples/messy/](samples/messy/), plus [samples/large_
 ### Tests
 
 ```bash
-npm test                      # 94 engine tests: sample results, messy cases, email, exported page and spreadsheet
+npm test                      # 104 engine tests: sample results, messy cases, email, exported page and spreadsheet
 npx playwright install chromium
-npm run test:e2e              # 7 browser tests on a production build; saves screenshots to evidence/
+npm run test:e2e              # 10 browser tests on a production build; saves screenshots to evidence/
+npm run test:walkthrough      # 13 recorded end-to-end tests, one per required feature (about 6 minutes)
 ```
+
+The recorded walkthrough checks every requirement in the brief, with the sample file and with each messy file. Each test is defined in [evidence/TEST_PLAN.md](evidence/TEST_PLAN.md) before it runs. The recording shows the same definition on a card before the test starts, and a green card only when every check passed: [evidence/recording/e2e-walkthrough.webm](evidence/recording/e2e-walkthrough.webm) (opens in any browser).
 
 Saved output and screenshots are in [evidence/](evidence/).
 

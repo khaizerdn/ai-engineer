@@ -1,48 +1,18 @@
-# npm test  (2026-12-13 19:01)
-(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
-  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
-Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+# npm test  (2026-12-13 23:57)
 
- RUN  v5.1.2 .
+ RUN  v5.1.2 /Users/khaizerdn/Documents/github/ai-engineer
 
- ✓ tests/core/dates.test.ts > parseDate > reads every format in the sample export 2ms
- ✓ tests/core/dates.test.ts > parseDate > reads other common export formats 2ms
- ✓ tests/core/dates.test.ts > parseDate > reads Excel day numbers 0ms
- ✓ tests/core/dates.test.ts > parseDate > uses the date order only when a value could go either way 0ms
- ✓ tests/core/dates.test.ts > parseDate > rejects dates that do not exist or are not dates 0ms
- ✓ tests/core/dates.test.ts > decideDateOrder > settles month-first from a value like 11/18/2026 1ms
- ✓ tests/core/dates.test.ts > decideDateOrder > settles day-first from a value like 18/11/2026 0ms
- ✓ tests/core/dates.test.ts > decideDateOrder > falls back to settings and counts ambiguous values when the file gives no clue 0ms
- ✓ tests/core/dates.test.ts > decideDateOrder > notices a file that mixes both orders 0ms
- ✓ tests/core/dates.test.ts > day helpers > round-trips ISO dates and formats them unambiguously 0ms
- ✓ tests/core/dates.test.ts > day helpers > uses the local calendar date for today, not UTC 1ms
- ✓ tests/core/gmail.test.ts > saving a Gmail draft > posts the message to the user's own drafts with the access token 31ms
- ✓ tests/core/gmail.test.ts > saving a Gmail draft > attaches the page so it arrives byte for byte 3ms
- ✓ tests/core/gmail.test.ts > saving a Gmail draft > opens the saved draft in Gmail, or the Drafts folder without an id 0ms
- ✓ tests/core/gmail.test.ts > saving a Gmail draft > explains an expired sign-in 2ms
- ✓ tests/core/gmail.test.ts > saving a Gmail draft > explains other refusals with the error code 1ms
- ✓ tests/core/gmail.test.ts > saving a Gmail draft > explains a network failure 1ms
- ✓ tests/core/html-report.test.ts > exported HTML page > holds every candidate of the manager, stuck first, and opens on the filter given 3ms
- ✓ tests/core/html-report.test.ts > exported HTML page > offers the manager dropdown when it holds several managers 1ms
- ✓ tests/core/html-report.test.ts > exported HTML page > keeps text from the file from breaking out of the page 0ms
- ✓ tests/core/html-report.test.ts > exported HTML page > works offline: no links to other files or sites 1ms
- ✓ tests/core/html-report.test.ts > exported HTML page > has a plain file name 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > accounts for every one of the 47 rows 2ms
- ✓ tests/core/sample.test.ts > the customer's sample export > makes one list per hiring manager, with Unassigned last 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > works out month-first dates from the file itself 1ms
- ✓ tests/core/sample.test.ts > the customer's sample export > flags 'finished the assessment, nobody called' after 2 days 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > flags 'invited to interview, never booked' after 3 days 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > flags anyone in one status for more than a week 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > never lists rejected candidates 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > puts candidates with no date under 'needs a date' instead of dropping them 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > puts candidates with no hiring manager in Unassigned 1ms
- ✓ tests/core/sample.test.ts > the customer's sample export > merges Hana Lee's identical rows into one 1ms
- ✓ tests/core/sample.test.ts > the customer's sample export > uses the most recent row when two rows for the same job disagree, and says so 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > keeps each of Lena Lee's three applications and links them 0ms
- ✓ tests/core/sample.test.ts > the customer's sample export > sorts each list by longest wait first 0ms
- ✓ tests/core/sample.test.ts > every application is listed somewhere > lists waiting and closed candidates, matching the counts 0ms
- ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > finds the right columns by name 2ms
- ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > reports the extra columns and ignores them 1ms
+ ✓ tests/core/summary.test.ts > the About this file line > says what happened to the rows that are not in the table 23ms
+ ✓ tests/core/summary.test.ts > the About this file line > counts merged duplicates 3ms
+ ✓ tests/core/summary.test.ts > the About this file line > names the columns it did not use 1ms
+ ✓ tests/core/summary.test.ts > the About this file line > is one short part for a clean file 0ms
+ ✓ tests/core/summary.test.ts > the About this file line > lists a few row numbers and counts the rest 1ms
+ ✓ tests/core/search.test.ts > the search box > finds candidates by name, ignoring case 5ms
+ ✓ tests/core/search.test.ts > the search box > searches every column: email, job, manager, status, type, next action 3ms
+ ✓ tests/core/search.test.ts > the search box > needs every word to match, in any order 2ms
+ ✓ tests/core/search.test.ts > the search box > ignores accents and extra spaces, and an empty search matches everyone 1ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > finds the right columns by name 4ms
+ ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > reports the extra columns and ignores them 2ms
  ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > handles quotes and commas inside cells 0ms
  ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > understands other header spellings 0ms
  ✓ tests/core/messy.test.ts > columns in a different order, plus columns the tool has never seen > accepts a customer's own column names from the rules 0ms
@@ -57,54 +27,91 @@ Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
  ✓ tests/core/messy.test.ts > dates in more than one format > works out that this file is day-first 0ms
  ✓ tests/core/messy.test.ts > dates in more than one format > reads text dates, timestamps and Excel day numbers 0ms
  ✓ tests/core/messy.test.ts > dates in more than one format > lists unreadable, impossible and future dates under 'needs a date', with reasons 0ms
+ ✓ tests/core/messy.test.ts > dates in more than one format > says in the Notes column whether a date is unreadable or in the future 0ms
  ✓ tests/core/messy.test.ts > dates in more than one format > warns when it has to guess the date order 0ms
  ✓ tests/core/messy.test.ts > dates in more than one format > reads a semicolon-separated, UTF-8 BOM file from European Excel 1ms
  ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > merges identical rows even when the email's capitals differ 0ms
  ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > keeps the most recent of two disagreeing rows, and explains the choice 0ms
  ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > keeps both of Lena Lee's jobs, each with its own manager, linked together 0ms
  ✓ tests/core/messy.test.ts > duplicates and the same person on two jobs > still balances 0ms
- ✓ tests/core/messy.test.ts > empty and unusable files > treats an empty file as 'nothing to send', not an error 2ms
- ✓ tests/core/messy.test.ts > empty and unusable files > treats a header-only file as 'nothing to send' 1ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > treats an empty file as 'nothing to send', not an error 0ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > treats a header-only file as 'nothing to send' 0ms
  ✓ tests/core/messy.test.ts > empty and unusable files > treats a file of only blank lines as empty 0ms
- ✓ tests/core/messy.test.ts > empty and unusable files > explains a missing required column in plain English 1ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > explains a missing required column in plain English 0ms
  ✓ tests/core/messy.test.ts > empty and unusable files > refuses an Excel file with instructions to save as CSV 0ms
  ✓ tests/core/messy.test.ts > empty and unusable files > refuses a PDF 0ms
  ✓ tests/core/messy.test.ts > empty and unusable files > reads an older Excel CSV that is not UTF-8, and says so 1ms
- ✓ tests/core/messy.test.ts > empty and unusable files > reads a text file with no header row as a missing-columns problem, not a crash 1ms
+ ✓ tests/core/messy.test.ts > empty and unusable files > reads a text file with no header row as a missing-columns problem, not a crash 0ms
  ✓ tests/core/messy.test.ts > other safety checks > warns when the export looks old compared with the date days are counted to 1ms
  ✓ tests/core/messy.test.ts > other safety checks > never lists a candidate in two places 1ms
- ✓ tests/core/messy.test.ts > other safety checks > changing a threshold changes who is stuck 1ms
- ✓ tests/core/xlsx.test.ts > Excel spreadsheets > contain every part Excel needs 45ms
- ✓ tests/core/xlsx.test.ts > Excel spreadsheets > hold the table: a bold header row, then one row per candidate in the same order 5ms
- ✓ tests/core/xlsx.test.ts > Excel spreadsheets > keep text as text: formulas are not run and special characters are escaped 4ms
- ✓ tests/core/xlsx.test.ts > Excel spreadsheets > give the same file for the same table 4ms
+ ✓ tests/core/messy.test.ts > other safety checks > changing a threshold changes who is stuck 2ms
+ ✓ tests/core/gmail.test.ts > saving a Gmail draft > posts the message to the user's own drafts with the access token 32ms
+ ✓ tests/core/gmail.test.ts > saving a Gmail draft > attaches the page so it arrives byte for byte 3ms
+ ✓ tests/core/gmail.test.ts > saving a Gmail draft > opens the saved draft in Gmail, or the Drafts folder without an id 1ms
+ ✓ tests/core/gmail.test.ts > saving a Gmail draft > explains an expired sign-in 3ms
+ ✓ tests/core/gmail.test.ts > saving a Gmail draft > explains other refusals with the error code 1ms
+ ✓ tests/core/gmail.test.ts > saving a Gmail draft > explains a network failure 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > accounts for every one of the 47 rows 4ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > makes one list per hiring manager, with Unassigned last 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > works out month-first dates from the file itself 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > flags 'finished the assessment, nobody called' after 2 days 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > flags 'invited to interview, never booked' after 3 days 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > flags anyone in one status for more than a week 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > never lists rejected candidates 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > puts candidates with no date under 'needs a date' instead of dropping them 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > puts candidates with no hiring manager in Unassigned 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > merges Hana Lee's identical rows into one 1ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > uses the most recent row when two rows for the same job disagree, and says so 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > keeps each of Lena Lee's three applications and links them 0ms
+ ✓ tests/core/sample.test.ts > the customer's sample export > sorts each list by longest wait first 0ms
+ ✓ tests/core/sample.test.ts > every application is listed somewhere > lists waiting and closed candidates, matching the counts 1ms
+ ✓ tests/core/export-page.test.ts > the downloadable page > is the app's own screen: its styles, its viewer script and the data, opening where the user was 26ms
+ ✓ tests/core/export-page.test.ts > the downloadable page > holds only the managers in view, and none of the file notes 1ms
+ ✓ tests/core/export-page.test.ts > the downloadable page > keeps text from the file and the styles from breaking out of the page 4ms
+ ✓ tests/core/export-page.test.ts > the downloadable page > works offline: no links to other files or sites 1ms
+ ✓ tests/core/export-page.test.ts > the downloadable page > explains a missing viewer instead of saving a broken page 2ms
+ ✓ tests/core/export-page.test.ts > the downloadable page > has a plain file name 0ms
+ ✓ tests/core/xlsx.test.ts > Excel spreadsheets > contain every part Excel needs 73ms
+ ✓ tests/core/xlsx.test.ts > Excel spreadsheets > hold the table: a bold header row, then one row per candidate in the same order 8ms
+ ✓ tests/core/xlsx.test.ts > Excel spreadsheets > keep text as text: formulas are not run and special characters are escaped 5ms
+ ✓ tests/core/xlsx.test.ts > Excel spreadsheets > give the same file for the same table 10ms
  ✓ tests/core/xlsx.test.ts > Excel spreadsheets > clean sheet and file names 1ms
-stdout | tests/core/large.test.ts > a very large file > handles 12,000 messy rows quickly and accounts for every one
-12,000 rows analysed in 126 ms
-
- ✓ tests/core/large.test.ts > a very large file > handles 12,000 messy rows quickly and accounts for every one 157ms
- ✓ tests/core/email-and-rules.test.ts > email drafts > greets the manager and lists every stuck candidate with days and next step 3ms
- ✓ tests/core/email-and-rules.test.ts > email drafts > has a short subject with the date 1ms
- ✓ tests/core/email-and-rules.test.ts > email drafts > has one section per type in the text, and one formatted table per type 2ms
- ✓ tests/core/email-and-rules.test.ts > email drafts > escapes text from the file in the formatted email 0ms
- ✓ tests/core/email-and-rules.test.ts > email drafts > mentions a candidate's other applications 0ms
- ✓ tests/core/email-and-rules.test.ts > email drafts > writes a different note for Unassigned candidates 1ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > greets the manager with a summary and names no candidate 2ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > has a short subject with the date 0ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > counts every type in view, and only the types in view 13ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > summarizes from the rows: counts, longest wait and stuck per status 3ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > escapes status names from the file in the formatted email 0ms
+ ✓ tests/core/email-and-rules.test.ts > email drafts > writes a different note for Unassigned candidates 0ms
  ✓ tests/core/email-and-rules.test.ts > email drafts > says so when nobody is stuck 0ms
- ✓ tests/core/email-and-rules.test.ts > rules file > the built-in rules are valid 0ms
+ ✓ tests/core/email-and-rules.test.ts > rules file > the built-in rules are valid 1ms
  ✓ tests/core/email-and-rules.test.ts > rules file > explains a broken rules file in plain English 1ms
  ✓ tests/core/email-and-rules.test.ts > Gmail compose links > fill in only the email text 0ms
  ✓ tests/core/email-and-rules.test.ts > Gmail compose links > open an empty email when the text is too long for a link 0ms
- ✓ tests/core/email-and-rules.test.ts > Gmail compose links > carry a subject when there is one 2ms
- ✓ tests/core/email-and-rules.test.ts > Gmail compose links > list as many candidates as fit when a manager has too many for one link 127ms
- ✓ tests/core/email-and-rules.test.ts > Gmail compose links > fit the sample's longest email (Dana Wu, every type) in full 2ms
- ✓ tests/core/email-and-rules.test.ts > Gmail compose links > fit the sample's longest stuck email (Dana Wu) in full 1ms
- ✓ tests/core/email-and-rules.test.ts > Gmail API messages > are plain-text UTF-8 with CRLF line endings and no To: or Subject: line 0ms
+ ✓ tests/core/email-and-rules.test.ts > Gmail compose links > carry a subject when there is one 0ms
+ ✓ tests/core/email-and-rules.test.ts > Gmail compose links > fit in one link however many candidates a manager has: the email is only a summary 156ms
+ ✓ tests/core/email-and-rules.test.ts > Gmail compose links > fit the sample's longest stuck email (Dana Wu) in full 2ms
+ ✓ tests/core/email-and-rules.test.ts > Gmail API messages > are plain-text UTF-8 with CRLF line endings and no To: or Subject: line 1ms
  ✓ tests/core/email-and-rules.test.ts > Gmail API messages > carry the subject as an encoded header 0ms
  ✓ tests/core/email-and-rules.test.ts > Gmail API messages > carry the formatted email next to the plain text when there is one 0ms
  ✓ tests/core/email-and-rules.test.ts > Gmail API messages > encode as URL-safe base64 that decodes back to the same UTF-8 text 0ms
+stdout | tests/core/large.test.ts > a very large file > handles 12,000 messy rows quickly and accounts for every one
+12,000 rows analysed in 190 ms
 
- Test Files  8 passed (8)
-      Tests  94 passed (94)
-   Start at  19:01:41
-   Duration  505ms (import 58%, tests 26%, transform 14%, worker 2%)
+ ✓ tests/core/large.test.ts > a very large file > handles 12,000 messy rows quickly and accounts for every one 219ms
+ ✓ tests/core/dates.test.ts > parseDate > reads every format in the sample export 3ms
+ ✓ tests/core/dates.test.ts > parseDate > reads other common export formats 1ms
+ ✓ tests/core/dates.test.ts > parseDate > reads Excel day numbers 0ms
+ ✓ tests/core/dates.test.ts > parseDate > uses the date order only when a value could go either way 0ms
+ ✓ tests/core/dates.test.ts > parseDate > rejects dates that do not exist or are not dates 0ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > settles month-first from a value like 11/18/2026 1ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > settles day-first from a value like 18/11/2026 0ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > falls back to settings and counts ambiguous values when the file gives no clue 0ms
+ ✓ tests/core/dates.test.ts > decideDateOrder > notices a file that mixes both orders 0ms
+ ✓ tests/core/dates.test.ts > day helpers > round-trips ISO dates and formats them unambiguously 0ms
+ ✓ tests/core/dates.test.ts > day helpers > uses the local calendar date for today, not UTC 1ms
+
+ Test Files  10 passed (10)
+      Tests  104 passed (104)
+   Start at  23:57:03
+   Duration  621ms (import 55%, tests 30%, transform 12%, worker 2%)
 

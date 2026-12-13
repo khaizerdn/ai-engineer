@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CandidateTable } from "@/components/CandidateTable";
 import { EmailActions } from "@/components/EmailActions";
+import { FileSummaryBar } from "@/components/FileSummaryBar";
 import { GmailAllDrafts } from "@/components/GmailAllDrafts";
 import { gmailEnabled } from "@/lib/gmail";
 import { avatarColour, initials, TYPE_LABELS } from "@/lib/look";
@@ -315,6 +316,9 @@ export function ResultsView({
           )}
         </div>
       </div>
+
+      {/* What happened to every row of the file. Not in a downloaded page: that is one manager's list, not the file. */}
+      {!exported && result.reconciliation.rowsRead > 0 && <FileSummaryBar result={result} />}
 
       {gmailEnabled && !nothingToSend && !exported && (
         <div className="border-b border-zinc-200 px-4 py-3 sm:px-6 print:hidden">

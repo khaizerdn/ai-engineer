@@ -1,3 +1,4 @@
+import { NEEDS_DATE_REASON } from "./classify";
 import { dayToISO, formatDay } from "./dates";
 import type { ClassifiedApplication, DayNumber, Verdict } from "./types";
 import type { XlsxCell, XlsxSheet } from "./xlsx";
@@ -39,7 +40,10 @@ export function scoreText(app: ClassifiedApplication): string {
 export function notesText(app: ClassifiedApplication): string {
   const out: string[] = [];
   if (app.unknownStatus) out.push(app.status === "(no status)" ? "No status in the file" : "Status not recognised");
-  if (app.statusDate === null && app.rawStatusDate.trim()) out.push("Status date not readable");
+  if (app.statusDate === null && app.rawStatusDate.trim()) {
+    const future = app.verdict.kind === "needsDate" && app.verdict.reason === NEEDS_DATE_REASON.future;
+    out.push(future ? "Status date is in the future" : "Status date not readable");
+  }
   if (app.mergedRows.length) out.push(`Merged with ${app.mergedRows.length === 1 ? "row" : "rows"} ${app.mergedRows.join(", ")}`);
   return out.join(" · ");
 }

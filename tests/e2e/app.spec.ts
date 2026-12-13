@@ -22,9 +22,10 @@ test.describe("stuck candidates page", () => {
 
     await page.getByTestId("try-sample").click();
     await expect(page.getByTestId("results")).toBeVisible();
-    // The page is the filter row and the table: no title bar, no date box, no "About this file".
+    // The page is the filter row, one "About this file" line and the table: no title bar, no date box.
     await expect(page.getByText("Count days up to")).toHaveCount(0);
-    await expect(page.getByText("About this file")).toHaveCount(0);
+    await expect(page.getByTestId("file-summary")).toContainText("About this file: 47 rows: 44 candidates · 3 duplicate rows merged");
+    await expect(page.getByTestId("file-summary-check")).toHaveText("Every row accounted for");
     await expect(page.getByTestId("open-settings")).toBeVisible();
     await expect(page.getByTestId("load-another")).toBeVisible();
 
@@ -119,7 +120,7 @@ test.describe("stuck candidates page", () => {
     await expect(danaPage.getByTestId("candidate-table").locator("tbody tr")).toHaveCount(12);
     await danaPage.getByTestId("type-all").click();
     await expect(danaPage.getByTestId("candidate-table").locator("tbody tr")).toHaveCount(20);
-    for (const app of ["download-page", "open-gmail", "open-settings", "load-another"]) {
+    for (const app of ["download-page", "open-gmail", "open-settings", "load-another", "file-summary"]) {
       await expect(danaPage.getByTestId(app)).toHaveCount(0);
     }
     await danaPage.close();
@@ -263,12 +264,23 @@ test.describe("stuck candidates page", () => {
     await expect(table.locator("tbody tr")).toHaveCount(6);
     await expect(table).toContainText("Phone Screen");
     await expect(table).toContainText("Status not recognised");
+    // The rows not in the table are explained, not dropped silently; Details lists every note.
+    await expect(page.getByTestId("file-summary")).toContainText(
+      "9 rows: 6 candidates · 2 blank rows skipped · 1 row with no name or email left out (row 4)",
+    );
+    await page.getByTestId("file-summary-details").click();
+    const details = page.getByTestId("file-details");
+    await expect(details).toContainText("1 row has no candidate name and no email.");
+    await expect(details).toContainText('1 status the rules don\'t know: "Phone Screen".');
+    await page.keyboard.press("Escape");
+    await expect(details).toBeHidden();
     await page.screenshot({ path: join(SHOTS, "05-messy-blank-fields.png"), fullPage: true });
   });
 
   test("columns in another order with extra columns", async ({ page }) => {
     await upload(page, "samples/messy/shuffled_and_extra_columns.csv");
     await expect(page.getByTestId("results")).toBeVisible();
+    await expect(page.getByTestId("file-summary")).toContainText('columns not used: "Source", "Notes"');
     await expect(page.getByTestId("candidate-table").locator("tbody tr")).toHaveCount(4);
     await page.screenshot({ path: join(SHOTS, "06-messy-shuffled-columns.png"), fullPage: true });
   });

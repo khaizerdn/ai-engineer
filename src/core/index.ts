@@ -6,6 +6,7 @@
  *   buildEmailDraft(report, rows?) -> EmailDraft { body, html }        (email for one manager: a summary, no list)
  *   buildGmailComposeUrl(draft)                   -> { url, bodyIncluded } (Gmail compose link)
  *   buildMimeMessage(draft, attachments) / base64Url -> raw message for the Gmail API
+ *   fileSummary(result)                          -> the "About this file" line: what happened to every row
  *   candidateSheet(rows, name) + buildXlsx(sheet)  -> .xlsx bytes of the candidate table
  */
 export * from "./types";
@@ -24,6 +25,7 @@ export {
   GMAIL_URL_LIMIT,
   type EmailAttachment,
 } from "./email";
+export { fileSummary, type FileSummary } from "./summary";
 export { buildXlsx, safeSheetName, XLSX_MIME, type XlsxCell, type XlsxSheet } from "./xlsx";
 export {
   alsoAppliedText,

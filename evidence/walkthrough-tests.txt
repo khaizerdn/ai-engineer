@@ -1,0 +1,237 @@
+
+Running 13 tests using 1 worker
+
+
+── Test 1 of 13: The sample export becomes one list per hiring manager
+   About: Loads the customer's sample file and checks every hiring manager gets their own list of stuck candidates, with the reason, the days waited and the next action.
+   Requirement: Output: one list per hiring manager, showing each stuck candidate, why they are stuck, how many days they have been stuck, and the suggested next action.
+   Input: samples/sample_export.csv (47 rows), via Try the sample file
+   To pass:
+     - All 47 rows are accounted for: About this file says "47 rows: 44 candidates · 3 duplicate rows merged" and "Every row accounted for"
+     - 21 candidates are stuck, and they are listed first
+     - Dana Wu's list: 12 stuck; Kai Lopez first, Interview Scheduled, 20 days
+     - Kai Lopez's row says why (No result recorded since the interview was booked) and what to do (Record the outcome: offer, next round or decline)
+     - Mike Torres's list: 4 stuck
+     - Unassigned (Electrician jobs with no hiring manager): 5 stuck
+     - Clicking a candidate opens everything about them
+   Steps:
+    · Start screen: drop the weekly CSV export here, or try the sample file
+    · About this file: 47 rows, 44 candidates after merging 3 duplicate rows. Every row accounted for
+    · 21 stuck candidates, listed first
+    · Dana Wu's list: 12 stuck. Kai Lopez first: Interview Scheduled, 20 days
+    · Each row says what to do next and why the candidate is stuck
+    · Mike Torres's list: 4 stuck
+    · Unassigned: 5 stuck, all Electrician jobs with no hiring manager in the export
+    · Clicking a candidate opens everything about them
+  ✓   1 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 1. The sample export becomes one list per hiring manager (45.7s)
+
+── Test 2 of 13: The "stuck" rules, and changing them
+   About: Checks the rules written in DEFINITION_OF_DONE.md are the ones applied, including the edge of each time limit, and that the office manager can change a limit in Settings.
+   Requirement: Rules: you decide what "stuck" means, starting from the customer's message. Write your definition down before you build.
+   Input: samples/sample_export.csv
+   To pass:
+     - Assessment Completed is stuck after more than 2 days: Lena Smith (3 days) is stuck, Pia Kim (2 days) is within limit
+     - Interview Requested is stuck after more than 3 days: Kai Brown (19 days) is stuck
+     - Rejected candidates are never stuck: 4 are closed, none of them in the stuck list
+     - Settings: raising Assessment Completed to 3 days moves Lena Smith out of stuck (21 becomes 20)
+     - Reset puts the limit back to 2 days (20 becomes 21 again)
+   Steps:
+    · Assessment Completed, limit 2 days: Lena Smith (3 days) is stuck, Pia Kim (2 days) is within limit
+    · Interview Requested, limit 3 days: Kai Brown (19 days) is stuck
+    · Rejected is never stuck: 4 closed, none of them in the stuck list
+    · Settings: the time limit for each status
+    · Raise Assessment Completed from 2 to 3 days
+    · Lena Smith (3 days) is now within limit: 21 stuck becomes 20
+    · Reset puts every limit back
+    · Back to 21 stuck
+  ✓   2 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 2. The "stuck" rules, and changing them (33.8s)
+
+── Test 3 of 13: An email ready to send to a hiring manager
+   About: Picks Dana Wu and clicks Send in Gmail. Checks the Gmail compose window gets the right subject and summary, and that her list downloads at the same moment to attach.
+   Requirement: ...produces each hiring manager's "stuck candidates" list, ready to send. Output can be an email draft...
+   Input: samples/sample_export.csv, hiring manager Dana Wu
+   To pass:
+     - Send in Gmail stays disabled until a hiring manager is picked
+     - Gmail opens with the subject "Stuck candidates – Mon 30 Nov 2026"
+     - The email starts "Hi Dana," and counts her candidates: 12 stuck (longest wait 20 days), 2 with no status date, 5 within limit, 1 closed
+     - No candidate is named in the email body (the list is the attachment)
+     - Her list downloads at the same time as "Candidates - Dana Wu - 2026-11-30.html"
+   Steps:
+    · Send in Gmail is disabled until a hiring manager is picked
+    · Pick Dana Wu, then click Send in Gmail
+    · Gmail gets the subject and a summary of Dana's 20 candidates; no candidate is named. Her list downloads to attach
+  ✓   3 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 3. An email ready to send to a hiring manager (26.7s)
+
+── Test 4 of 13: The downloaded page to attach
+   About: Downloads Dana Wu's stuck list as a web page, then opens the file straight from disk (no server) to check it holds the list and still works.
+   Requirement: Output can be an email draft, an HTML page or a file.
+   Input: samples/sample_export.csv, Dana Wu, filter Stuck
+   To pass:
+     - The file is named "Stuck candidates - Dana Wu - 2026-11-30.html"
+     - Opened from disk, it shows Dana Wu's 12 stuck candidates
+     - Its filters still work: All shows her 20 candidates
+     - It has no app buttons (Send in Gmail, Settings, Load another file)
+   Steps:
+    · Dana Wu, filter Stuck, then Download page
+    · Opened from disk (Stuck candidates - Dana Wu - 2026-11-30.html): Dana Wu's 12 stuck candidates
+    · Its filters still work: All shows her 20 candidates
+    · No app buttons in the downloaded page: it is read-only
+  ✓   4 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 4. The downloaded page to attach (24.5s)
+
+── Test 5 of 13: Search and filters
+   About: Checks the office manager can narrow the table by manager, by type and by typing a word.
+   Requirement: Supporting feature: checking each list before sending it.
+   Input: samples/sample_export.csv
+   To pass:
+     - Searching "lopez" shows 6 candidates; "lopez office" shows only Kai Lopez
+     - A search with no match says so instead of showing an empty table
+     - Mike Torres + No status date shows his 2 candidates with no date
+     - Mike Torres + Closed shows his 3 rejected candidates
+   Steps:
+    · "lopez": 6 candidates
+    · "lopez office": every word must match, so only Kai Lopez
+    · No match says so
+    · Mike Torres + No status date: his 2 candidates with no date
+    · Mike Torres + Closed: his 3 rejected candidates
+  ✓   5 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 5. Search and filters (26.3s)
+
+── Test 6 of 13: Messy file: missing or blank fields
+   About: Loads a file with a missing hiring manager, a missing date, a blank status, an unknown status, a manager name typed differently, blank rows and a short row.
+   Requirement: Robust: missing or blank fields (no hiring manager, no status date).
+   Input: samples/messy/blank_fields.csv (9 rows)
+   To pass:
+     - The page loads without an error and lists 6 candidates
+     - About this file explains the 3 rows not in the table: 2 blank rows skipped, and row 4 (no name or email) left out
+     - Details lists every note the tool made about the file, including row 4 and the unknown status
+     - Ana Smith has no hiring manager, so she is under Unassigned: stuck, 10 days
+     - Quinn Santos has no status date, so she is under No status date instead of being dropped
+     - Tom Reed has a blank status: the 7-day rule applies (18 days) and Notes says "No status in the file"
+     - Cara Diaz has the status "Phone Screen": the 7-day rule applies and Notes says "Status not recognised"
+     - "  dana wu " and "Dana Wu" are one hiring manager, not two
+   Steps:
+    · The file loads: 6 candidates from 9 rows
+    · About this file says where the other 3 rows went: 2 blank rows skipped, row 4 (no name or email) left out
+    · Details lists every note the tool made about the file, with the rows to look at
+    · Ana Smith has no hiring manager: under Unassigned, stuck 10 days
+    · Quinn Santos has no status date: listed under No status date, not dropped
+    · Tom Reed has a blank status: 7-day rule, 18 days, flagged in Notes
+    · Cara Diaz has "Phone Screen", a status the rules don't know: flagged in Notes
+    · "  dana wu " and "Dana Wu" are one hiring manager
+  ✓   6 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 6. Messy file: missing or blank fields (37.2s)
+
+── Test 7 of 13: Messy file: dates in more than one format
+   About: Loads a day-first file with text dates, an Excel day number, a timestamp, an impossible date, a future date and words instead of a date.
+   Requirement: Robust: dates in more than one format.
+   Input: samples/messy/day_first_and_odd_dates.csv (8 rows)
+   To pass:
+     - 18/11/2026 tells the tool the file is day-first, so 03/11/2026 is read as 3 Nov (27 days), not 11 Mar
+     - "November 20, 2026" and the Excel day number 46346 are both read as Fri 20 Nov 2026 (10 days)
+     - A timestamp, 2026-11-25T14:30:00Z, is read as Wed 25 Nov 2026
+     - "next Tuesday" and 31/02/2026 go under No status date, with the note "Status date not readable"
+     - 2026-12-25 goes under No status date, with the note "Status date is in the future"
+   Steps:
+    · 18/11/2026 shows the file is day-first, so 03/11/2026 is 3 Nov: 27 days
+    · "November 20, 2026" and Excel day number 46346 both read as Fri 20 Nov 2026
+    · The timestamp 2026-11-25T14:30:00Z reads as Wed 25 Nov 2026
+    · "next Tuesday" and 31/02/2026: No status date, "Status date not readable"
+    · 2026-12-25 is after today: No status date, "Status date is in the future"
+  ✓   7 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 7. Messy file: dates in more than one format (27.0s)
+
+── Test 8 of 13: Messy file: a European Excel export
+   About: Loads a file saved by European Excel: semicolons between columns, accented names and dates written 20.11.2026.
+   Requirement: Robust: dates in more than one format; real exports are messy.
+   Input: samples/messy/semicolon_excel_europe.csv
+   To pass:
+     - The semicolon-separated columns are read correctly
+     - Accented names show correctly: Zoë Müller, René Duval
+     - 20.11.2026 is read as Fri 20 Nov 2026: Zoë Müller stuck for 10 days
+     - 14.11.2026 is read as Sat 14 Nov 2026: René Duval stuck for 16 days
+   Steps:
+    · Semicolons, accents and 20.11.2026: Zoë Müller, Mike Torres, stuck 10 days
+    · 14.11.2026: René Duval, Offer Sent, stuck 16 days
+  ✓   8 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 8. Messy file: a European Excel export (21.1s)
+
+── Test 9 of 13: Messy file: duplicates and one person on two jobs
+   About: Loads a file with an exact duplicate, two rows for one job that disagree, and one person who applied for two jobs with different managers.
+   Requirement: Robust: duplicate candidates and the same person applying to two jobs.
+   Input: samples/messy/duplicates.csv (6 rows)
+   To pass:
+     - 6 rows become 4 candidates, and About this file says "2 duplicate rows merged"
+     - Hana Lee's two identical rows (email in different capitals) show once, with the note "Merged with row 3"
+     - Tara Reyes's two rows disagree: the newest (Offer Sent, Tue 24 Nov 2026) is kept, with the note "Merged with row 5"
+     - Lena Lee applied for two jobs: both are listed, each under its own manager
+     - Each of Lena Lee's rows shows the other job in the Also applied column
+   Steps:
+    · 6 rows become 4 candidates: About this file says 2 duplicate rows merged
+    · Hana Lee's two identical rows show once: "Merged with row 3"
+    · Tara Reyes's rows disagree: the newest (Offer Sent, 24 Nov) is kept
+    · Lena Lee applied for two jobs: both listed, each under its own manager
+    · Each of her rows shows the other job under Also applied
+  ✓   9 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 9. Messy file: duplicates and one person on two jobs (28.3s)
+
+── Test 10 of 13: Messy file: columns in another order, plus extra columns
+   About: Loads a file whose columns are shuffled and that has two columns the tool has never seen (Source and Notes).
+   Requirement: Robust: columns in a different order, or an extra column the tool has never seen.
+   Input: samples/messy/shuffled_and_extra_columns.csv (4 rows)
+   To pass:
+     - All 4 candidates are listed, each value in the right column
+     - Omar Patel: Dana Wu, Assessment Completed, Thu 19 Nov 2026, stuck 11 days
+     - "Lopez, Kai" (a comma inside the name) stays one name: Mike Torres, Plumber, stuck 10 days
+     - Jade Lee (Rejected) is under Closed
+     - The extra columns do not appear in the table and do not break anything
+     - About this file names the columns not used: "Source", "Notes"
+   Steps:
+    · Shuffled columns are matched by name: Omar Patel, Dana Wu, Assessment Completed, 11 days
+    · "Lopez, Kai" has a comma inside the name and stays one candidate
+    · Jade Lee (Rejected) is under Closed
+    · The extra Source and Notes columns are left out of the table and break nothing
+    · About this file names the columns not used: Source and Notes
+  ✓  10 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 10. Messy file: columns in another order, plus extra columns (26.7s)
+
+── Test 11 of 13: Messy file: an empty file and a file with only headers
+   About: Loads a 0-byte file, then a file with the header row and no candidates.
+   Requirement: Robust: an empty file.
+   Input: samples/messy/empty.csv, then samples/messy/header_only.csv
+   To pass:
+     - The empty file shows "Nothing to send this week", not an error or a blank screen
+     - The header-only file shows "Nothing to send this week" too
+   Steps:
+    · Empty file: "Nothing to send this week"
+    · Header row only: "Nothing to send this week"
+  ✓  11 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 11. Messy file: an empty file and a file with only headers (21.3s)
+
+── Test 12 of 13: The wrong file: an Excel file, and an export with a column missing
+   About: Loads an .xlsx file, then a CSV with no Status column, and checks each gets a plain-English explanation of what to do.
+   Requirement: Robust: cope with, and tell the user about, messy input, without crashing.
+   Input: samples/messy/not_a_csv.xlsx, then samples/messy/missing_status_column.csv
+   To pass:
+     - The Excel file is refused with "This isn't a CSV file" and how to save it as CSV
+     - Choose another file goes back to the start
+     - The file with no Status column says "Some columns are missing" and names Status
+   Steps:
+    · An Excel file is refused, with how to save it as CSV
+    · Choose another file goes back to the start
+    · No Status column: "Some columns are missing", naming the column
+  ✓  12 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 12. The wrong file: an Excel file, and an export with a column missing (23.4s)
+
+── Test 13 of 13: A very large file: 12,000 rows
+   About: Loads a generated export with 12,000 rows and checks it is fast and stays usable.
+   Requirement: Robust: a very large file (10,000+ rows).
+   Input: samples/large_12000.csv (12,000 rows)
+   To pass:
+     - The results appear in under 10 seconds
+     - About this file says "12,000 rows: 11,610 candidates · 390 duplicate rows merged"; 7,941 are stuck
+     - The table shows the first 100 rows, with a button to show all of them
+     - Picking a hiring manager narrows the list: Priya Shah has 3,349 candidates, 2,305 stuck
+     - Searching still works on the full file
+   Steps:
+    · 12,000 rows shown in 0.2 seconds
+    · About this file: 12,000 rows, 11,610 candidates (390 duplicate rows merged); 7,941 stuck
+    · The table shows 100 rows at a time, with Show all 11,610
+    · Priya Shah: 3,349 candidates, 2,305 stuck
+    · Search on the full file: "plumber" narrows Priya Shah's list (All 91)
+  ✓  13 [chromium] › tests/walkthrough/walkthrough.spec.ts:128:3 › 13. A very large file: 12,000 rows (26.4s)
+
+  Slow test file: [chromium] › tests/walkthrough/walkthrough.spec.ts (6.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  13 passed (6.3m)

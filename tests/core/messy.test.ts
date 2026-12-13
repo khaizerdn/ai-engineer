@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { analyzeFile, DEFAULT_RULES, dayFromISO } from "@/core";
+import { notesText } from "@/core/table";
 import { allApps, codes, find, ok, runFile, runText, SAMPLE_AS_OF } from "./helpers";
 
 describe("columns in a different order, plus columns the tool has never seen", () => {
@@ -85,6 +86,11 @@ describe("dates in more than one format", () => {
     expect(days("Fi Six")).toBe("needsDate");
     expect(r.issues.find((i) => i.code === "unreadable-date")!.rows).toEqual([6, 9]);
     expect(r.issues.find((i) => i.code === "future-date")!.rows).toEqual([7]);
+  });
+  it("says in the Notes column whether a date is unreadable or in the future", () => {
+    expect(notesText(find(r, "Ed Five")!)).toBe("Status date not readable");
+    expect(notesText(find(r, "Ho Eight")!)).toBe("Status date not readable");
+    expect(notesText(find(r, "Fi Six")!)).toBe("Status date is in the future");
   });
   it("warns when it has to guess the date order", () => {
     const res = ok(runText("Name,Status,Status Date\nA,Offer Sent,03/04/2026\n"));
