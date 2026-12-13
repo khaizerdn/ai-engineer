@@ -46,12 +46,13 @@ test.describe("stuck candidates page", () => {
     await everyone.saveAs(everyonePath);
     const exported = await page.context().newPage();
     await exported.goto(`file://${everyonePath}`);
-    await expect(exported.locator("#rows tr")).toHaveCount(44);
-    await expect(exported.locator('#types button[data-k="stuck"]')).toContainText("21");
-    await exported.locator("#manager").selectOption({ label: "Mike Torres" });
-    await exported.locator('#types button[data-k="needsDate"]').click();
-    await expect(exported.locator("#rows tr")).toHaveCount(2);
-    await expect(exported.locator("#more")).toBeHidden();
+    const exportedRows = exported.getByTestId("candidate-table").locator("tbody tr");
+    await expect(exportedRows).toHaveCount(44);
+    await expect(exported.getByTestId("type-stuck")).toContainText("21");
+    await exported.getByTestId("manager-select").click();
+    await exported.getByTestId("manager-option-mike torres").click();
+    await exported.getByTestId("type-needsDate").click();
+    await expect(exportedRows).toHaveCount(2);
     await exported.screenshot({ path: join(SHOTS, "11-exported-page.png") });
     await exported.close();
     await page.screenshot({ path: join(SHOTS, "02-sample-all.png"), fullPage: true });
@@ -76,26 +77,29 @@ test.describe("stuck candidates page", () => {
     // Without a Google client ID, only the per-manager Gmail link is offered.
     await expect(page.getByTestId("gmail-all-drafts")).toHaveCount(0);
 
-    // "Send in Gmail" opens Gmail's compose window with a short subject and the email filled in:
-    // one section per type in view. Nothing is copied and no file is downloaded.
+    // "Send in Gmail" opens Gmail's compose window with a short subject and a summary: counts per
+    // type, no candidate names. The list itself downloads as the page, to drag into the email.
     await page.context().route("https://mail.google.com/**", (route) =>
       route.fulfill({ status: 200, contentType: "text/html", body: "<title>Gmail stub</title>" }),
     );
     await expect(page.getByTestId("open-gmail")).toHaveText("Send in Gmail");
-    let downloaded = false;
-    page.on("download", () => (downloaded = true));
-    const [gmail] = await Promise.all([page.context().waitForEvent("page"), page.getByTestId("open-gmail").click()]);
+    const [gmail, listPage] = await Promise.all([
+      page.context().waitForEvent("page"),
+      page.waitForEvent("download"),
+      page.getByTestId("open-gmail").click(),
+    ]);
     const compose = new URL(gmail.url());
     expect(compose.origin + compose.pathname).toBe("https://mail.google.com/mail/");
     expect(compose.searchParams.get("view")).toBe("cm");
     expect(compose.searchParams.get("su")).toBe("Stuck candidates – Mon 30 Nov 2026");
     const body = compose.searchParams.get("body")!;
     expect(body.startsWith("Hi Dana,")).toBe(true);
-    for (const title of ["STUCK (12)", "NO STATUS DATE (2)", "WITHIN LIMIT (5)", "CLOSED (1)"]) expect(body).toContain(title);
-    expect(body).toContain("Kai Lopez");
+    for (const line of ["- Stuck: 12 (longest wait 20 days)", "- No status date: 2", "- Within limit: 5", "- Closed: 1"]) expect(body).toContain(line);
+    expect(body).toContain("attached page (20 candidates)");
+    expect(body).not.toContain("Kai Lopez");
     expect(compose.searchParams.has("to")).toBe(false);
+    expect(listPage.suggestedFilename()).toBe("Candidates - Dana Wu - 2026-11-30.html");
     await gmail.close();
-    expect(downloaded).toBe(false);
     await expect(page.getByText("Opened in Gmail for Dana Wu")).toBeVisible();
 
     // "Download page" saves Dana Wu's candidates as a page that opens on the filter on screen: Stuck.
@@ -106,13 +110,18 @@ test.describe("stuck candidates page", () => {
     const savedPath = test.info().outputPath(saved.suggestedFilename());
     await saved.saveAs(savedPath);
     expect(readFileSync(savedPath, "utf8").startsWith("<!DOCTYPE html>")).toBe(true);
+    // The page is the app's own screen, read-only: one manager, so no dropdown; it opens on Stuck.
     const danaPage = await page.context().newPage();
     await danaPage.goto(`file://${savedPath}`);
-    await expect(danaPage.locator("#manager")).toBeHidden(); // one manager: no dropdown
-    await expect(danaPage.locator('#types button[data-k="stuck"]')).toHaveAttribute("aria-pressed", "true");
-    await expect(danaPage.locator("#rows tr")).toHaveCount(12);
-    await danaPage.locator('#types button[data-k="all"]').click();
-    await expect(danaPage.locator("#rows tr")).toHaveCount(20);
+    await expect(danaPage.getByTestId("export-title")).toContainText("Stuck candidates – Dana Wu");
+    await expect(danaPage.getByTestId("manager-select")).toHaveCount(0);
+    await expect(danaPage.getByTestId("type-stuck")).toHaveAttribute("aria-pressed", "true");
+    await expect(danaPage.getByTestId("candidate-table").locator("tbody tr")).toHaveCount(12);
+    await danaPage.getByTestId("type-all").click();
+    await expect(danaPage.getByTestId("candidate-table").locator("tbody tr")).toHaveCount(20);
+    for (const app of ["download-page", "open-gmail", "open-settings", "load-another"]) {
+      await expect(danaPage.getByTestId(app)).toHaveCount(0);
+    }
     await danaPage.close();
     await page.getByTestId("type-all").click();
 
@@ -143,6 +152,43 @@ test.describe("stuck candidates page", () => {
     await page.keyboard.press("Escape");
     await page.getByTestId("load-another").click();
     await expect(page.getByText("Nothing is uploaded")).toBeVisible();
+  });
+
+  test("the downloaded page is identical to the web page", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-30T12:00:00"));
+    await page.goto("/");
+    await page.getByTestId("try-sample").click();
+    await page.getByTestId("type-stuck").click();
+
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("download-page").click()]);
+    const file = test.info().outputPath(download.suggestedFilename());
+    await download.saveAs(file);
+    const copy = await page.context().newPage();
+    await copy.setViewportSize(page.viewportSize()!);
+    await copy.goto(`file://${file}`);
+
+    // Same filters and counts, same rows in the same order, cell for cell.
+    const filters = (p: Page) => p.getByRole("group", { name: "Show" }).innerText();
+    const table = (p: Page) => p.getByTestId("candidate-table").locator("table").innerText();
+    await expect(copy.getByTestId("candidate-table")).toBeVisible();
+    expect(await filters(copy)).toBe(await filters(page));
+    expect(await table(copy)).toBe(await table(page));
+
+    // Same look: the first row is pixel for pixel the same.
+    const row = (p: Page) => p.getByTestId("candidate-table").locator("tbody tr").first().screenshot({ animations: "disabled" });
+    expect((await row(copy)).equals(await row(page))).toBe(true);
+
+    // Same behaviour: the manager dropdown narrows the table, and a row opens the same details.
+    for (const p of [page, copy]) {
+      await p.getByTestId("manager-select").click();
+      await p.getByTestId("manager-option-dana wu").click();
+    }
+    expect(await table(copy)).toBe(await table(page));
+    for (const p of [page, copy]) await p.getByTestId("stuck-row").first().click();
+    const details = (p: Page) => p.getByTestId("candidate-details").innerText();
+    await expect(copy.getByTestId("candidate-details")).toBeVisible();
+    expect(await details(copy)).toBe(await details(page));
+    await copy.close();
   });
 
   test("clicking a candidate opens a modal with everything about them", async ({ page }) => {

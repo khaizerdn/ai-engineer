@@ -5,10 +5,8 @@ import { Loader2, MailPlus } from "lucide-react";
 import { toast } from "sonner";
 import {
   buildEmailDraft,
-  buildHtmlReport,
-  HTML_MIME,
   htmlFileName,
-  type ReportFilter,
+  type AnalysisResult,
   type ClassifiedApplication,
   type DayNumber,
   type ManagerReport,
@@ -16,6 +14,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { createGmailDraft, GMAIL_DRAFTS_URL, GmailError, requestGmailToken } from "@/lib/gmail";
 import { plural } from "@/lib/text";
+import { buildExportPage, HTML_MIME } from "@/lib/export-page";
+import type { TypeFilter } from "@/components/ResultsView";
 
 interface GmailAllDraftsProps {
   managers: ManagerReport[];
@@ -25,15 +25,17 @@ interface GmailAllDraftsProps {
   /** Start of each file name, e.g. "Stuck candidates". */
   fileLabel: string;
   /** The type filter on screen; each attached page opens on it. */
-  filter: ReportFilter;
+  filter: TypeFilter;
+  /** The whole analysis; each attached page is the results screen with only that manager in it. */
+  result: AnalysisResult;
 }
 
 function message(error: unknown): string {
-  return error instanceof GmailError ? error.message : "Something went wrong talking to Gmail.";
+  return error instanceof GmailError || error instanceof Error ? error.message : "Something went wrong talking to Gmail.";
 }
 
 /** One click: a draft for every manager with someone to follow up, saved in the user's own Gmail. */
-export function GmailAllDrafts({ managers, rowsFor, asOf, fileLabel, filter }: GmailAllDraftsProps) {
+export function GmailAllDrafts({ managers, rowsFor, asOf, fileLabel, filter, result }: GmailAllDraftsProps) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const withWork = managers.filter((m) => m.stuck.length + m.needsDate.length > 0);
 
@@ -58,7 +60,8 @@ export function GmailAllDrafts({ managers, rowsFor, asOf, fileLabel, filter }: G
     setProgress({ done: 0, total: drafts.length });
     for (const [i, { manager, name, draft }] of drafts.entries()) {
       try {
-        const html = buildHtmlReport({ title: `Stuck candidates – ${name}`, asOf, managers: [manager], initialFilter: filter });
+        // A page with only this manager in it: it opens on them, and holds nobody else's candidates.
+        const html = await buildExportPage({ title: `Stuck candidates – ${name}`, result, managers: [manager], manager: "", type: filter });
         const data = new TextEncoder().encode(html);
         await createGmailDraft(token, draft, [{ fileName: htmlFileName(name, asOf, fileLabel), mimeType: HTML_MIME, data }]);
         saved++;

@@ -16,13 +16,21 @@ import { cn } from "@/lib/utils";
 
 interface ResultsViewProps {
   result: AnalysisResult;
-  onOpenSettings: () => void;
-  onLoadAnother: () => void;
+  onOpenSettings?: () => void;
+  onLoadAnother?: () => void;
+  /**
+   * "export": the read-only copy inside a downloaded page. Same screen, same table, same details,
+   * without the buttons that need the app (download, Gmail, settings, upload).
+   */
+  mode?: "app" | "export";
+  /** Where the screen starts: a manager (see managerValue) and a type filter. */
+  initialManager?: string;
+  initialType?: TypeFilter;
 }
 
 const ALL = "__all__";
 
-type TypeFilter = "all" | "stuck" | "needsDate" | "waiting" | "closed";
+export type TypeFilter = "all" | "stuck" | "needsDate" | "waiting" | "closed";
 
 const TYPE_FILTERS: { key: TypeFilter; label: string }[] = [
   { key: "all", label: "All" },
@@ -32,7 +40,7 @@ const TYPE_FILTERS: { key: TypeFilter; label: string }[] = [
   { key: "closed", label: TYPE_LABELS.closed },
 ];
 
-function managerValue(m: ManagerReport) {
+export function managerValue(m: ManagerReport) {
   return m.isUnassigned ? "unassigned" : m.key;
 }
 
@@ -97,15 +105,19 @@ export function ResultsView({
   result,
   onOpenSettings,
   onLoadAnother,
+  mode = "app",
+  initialManager = "",
+  initialType = "all",
 }: ResultsViewProps) {
+  const exported = mode === "export";
   const managers = result.managers;
   const totalStuck = managers.reduce((n, m) => n + m.stuck.length, 0);
   const totalNoDate = managers.reduce((n, m) => n + m.needsDate.length, 0);
   const nothingToSend = managers.length === 0 || totalStuck + totalNoDate === 0;
 
   // Start on every candidate in the file; choosing a manager narrows the table and shows their email buttons.
-  const [managerChoice, setManagerChoice] = useState<string>("");
-  const [type, setType] = useState<TypeFilter>("all");
+  const [managerChoice, setManagerChoice] = useState<string>(initialManager);
+  const [type, setType] = useState<TypeFilter>(initialType);
   const values = managers.map(managerValue);
   const selected = values.includes(managerChoice) ? managerChoice : ALL;
   const manager = managers.find((m) => managerValue(m) === selected) ?? null;
@@ -131,6 +143,8 @@ export function ResultsView({
     rows,
     scope,
     filter: type,
+    selectedManager: selected === ALL ? "" : selected,
+    result,
     asOf: result.asOf,
     fileLabel: FILE_LABELS[type],
   };
@@ -164,7 +178,16 @@ export function ResultsView({
 
   return (
     <div data-testid="results" className="flex h-dvh flex-col bg-white print:h-auto">
-      <h1 className="sr-only">Stuck candidates</h1>
+      {exported ? (
+        <h1 data-testid="export-title" className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-zinc-200 px-4 py-3 sm:px-6 print:hidden">
+          <span className="text-base font-semibold text-zinc-900">
+            Stuck candidates – {managers.length === 1 ? managers[0]!.name : "All managers"}
+          </span>
+          <span className="text-sm font-normal text-zinc-500">Counted up to {formatDay(result.asOf)}</span>
+        </h1>
+      ) : (
+        <h1 className="sr-only">Stuck candidates</h1>
+      )}
       <h2 className="hidden px-4 pt-4 text-xl font-semibold print:block">
         {manager ? (manager.isUnassigned ? "Candidates with no hiring manager" : `Stuck candidates for ${manager.name}`) : "All candidates"}
         , as of {formatDay(result.asOf)}
@@ -175,7 +198,8 @@ export function ResultsView({
         filters (one line, scrolls sideways) with Settings and upload on the right. Wide screens (1280px+): one row.
       */}
       <div className="flex flex-wrap items-center gap-2 border-b border-zinc-200 px-4 py-3 sm:gap-3 sm:px-6 print:hidden">
-        {managers.length > 0 && (
+        {/* A downloaded page for one manager has nobody else to choose. */}
+        {managers.length > (exported ? 1 : 0) && (
           <Select value={selected} onValueChange={setManagerChoice}>
             <SelectTrigger
               data-testid="manager-select"
@@ -190,15 +214,11 @@ export function ResultsView({
                   <Users className="size-3" />
                 </span>
                 All managers
-                <span className="ml-auto pl-3 text-zinc-500 tabular-nums">
-                  {num(managers.reduce((n, m) => n + actionCount(m), 0))}
-                </span>
               </SelectItem>
               {managers.map((m) => (
                 <SelectItem key={managerValue(m)} value={managerValue(m)} data-testid={`manager-option-${managerValue(m)}`}>
                   <ManagerAvatar m={m} />
                   {m.name}
-                  <span className="ml-auto pl-3 text-zinc-500 tabular-nums">{num(actionCount(m))}</span>
                 </SelectItem>
               ))}
             </SelectContent>
@@ -206,7 +226,7 @@ export function ResultsView({
         )}
 
         {/* Download page, then Send in Gmail at the far right. */}
-        {managers.length > 0 && (
+        {managers.length > 0 && !exported && (
           <div className="order-2 flex shrink-0 items-center gap-2 sm:ml-auto xl:order-5">
             <EmailActions part="download" {...emailProps} />
             <EmailActions part="send" {...emailProps} />
@@ -243,11 +263,11 @@ export function ResultsView({
           )}
 
           {/* Settings and upload sit right after the filters. */}
-          <div className="ml-auto flex shrink-0 items-center gap-2 xl:order-3 xl:ml-0">{iconButtons}</div>
+          {!exported && <div className="ml-auto flex shrink-0 items-center gap-2 xl:order-3 xl:ml-0">{iconButtons}</div>}
         </div>
       </div>
 
-      {gmailEnabled && !nothingToSend && (
+      {gmailEnabled && !nothingToSend && !exported && (
         <div className="border-b border-zinc-200 px-4 py-3 sm:px-6 print:hidden">
           <GmailAllDrafts
             managers={managers}
@@ -255,11 +275,12 @@ export function ResultsView({
             asOf={result.asOf}
             fileLabel={FILE_LABELS[type]}
             filter={type}
+            result={result}
           />
         </div>
       )}
 
-      {nothingToSend && (
+      {nothingToSend && !exported && (
         <div
           data-testid="nothing-to-send"
           className="flex flex-col items-center gap-3 border-b border-zinc-200 px-6 py-12 text-center"

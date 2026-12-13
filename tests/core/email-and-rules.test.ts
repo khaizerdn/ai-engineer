@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { base64Url, buildEmailDraft, buildGmailCompose, buildGmailComposeUrl, buildMimeMessage, DEFAULT_RULES, GMAIL_URL_LIMIT, parseRules } from "@/core";
+import { base64Url, buildEmailDraft, buildGmailCompose, buildGmailComposeUrl, buildMimeMessage, DEFAULT_RULES, GMAIL_URL_LIMIT, parseRules, summarize } from "@/core";
 import defaultRules from "@/rules/default.json";
 import { ok, runFile, SAMPLE_AS_OF } from "./helpers";
 
@@ -7,16 +7,34 @@ describe("email drafts", () => {
   const r = ok(runFile("samples/sample_export.csv", SAMPLE_AS_OF, DEFAULT_RULES));
   const dana = r.managers.find((m) => m.name === "Dana Wu")!;
 
-  it("greets the manager and lists every stuck candidate with days and next step", () => {
-    const d = buildEmailDraft(dana);
-    expect(Object.keys(d)).toEqual(["body", "html"]); // no subject unless a date is given
-    expect(d.body.startsWith("Hi Dana,")).toBe(true);
-    expect(d.body).toContain("1. Kai Lopez - Office Assistant");
-    expect(d.body).toContain("Interview Scheduled since Tue 10 Nov 2026: 20 days");
-    expect(d.body).toContain("Next: Record the outcome");
-    for (const a of dana.stuck) expect(d.body).toContain(a.name);
-    expect(d.body).toContain("Quinn Santos"); // no status date section
-    expect(d.body.trim().endsWith("Thanks,")).toBe(true); // no sign-off name
+  it("greets the manager with a summary and names no candidate", () => {
+    const d = buildEmailDraft(dana, undefined, { asOf: SAMPLE_AS_OF });
+    expect(d.body).toBe(
+      [
+        "Hi Dana,",
+        "",
+        "Some candidates are waiting on us. Could you take the next step this week?",
+        "",
+        "Summary, counted up to Mon 30 Nov 2026:",
+        "- Stuck: 12 (longest wait 20 days), waiting on us past their time limit",
+        "- No status date: 2, no status date in Discovered, so please check them",
+        "",
+        "The stuck candidates are waiting at:",
+        "- Assessment Completed: 3",
+        "- Interview Scheduled: 3",
+        "- Offer Sent: 3",
+        "- Send Assessment: 3",
+        "",
+        "The full list, with each candidate's next step, is in the attached page (14 candidates). Open it in your browser.",
+        "",
+        "Thanks,",
+      ].join("\n"),
+    );
+    const every = [...dana.stuck, ...dana.needsDate, ...dana.waiting, ...dana.closed];
+    for (const a of every) {
+      expect(d.body).not.toContain(a.name);
+      expect(d.html).not.toContain(a.name);
+    }
   });
 
   it("has a short subject with the date", () => {
@@ -25,33 +43,36 @@ describe("email drafts", () => {
     expect(buildEmailDraft(unassigned, undefined, { asOf: SAMPLE_AS_OF }).subject).toBe("Candidates with no hiring manager – Mon 30 Nov 2026");
   });
 
-  it("has one section per type in the text, and one formatted table per type", () => {
+  it("counts every type in view, and only the types in view", () => {
     const all = [...dana.stuck, ...dana.needsDate, ...dana.waiting, ...dana.closed];
-    const html = buildEmailDraft(dana, all).html!;
-    expect(html.match(/<table/g)).toHaveLength(4);
-    for (const title of ["Stuck (12)", "No status date (2)", "Within limit (5)", "Closed (1)"]) expect(html).toContain(`<b>${title}</b>`);
-    for (const col of ["Candidate", "Email", "Job title", "Status", "Status date", "Days waiting", "Next action", "Why"]) expect(html).toContain(`>${col}</th>`);
-    expect(html).toContain(">Kai Lopez</td>");
-    expect(html).toContain(">Tue 10 Nov 2026</td>");
-    expect(html).toContain(">20 days</td>");
-    const body = buildEmailDraft(dana, all).body;
-    for (const title of ["STUCK (12)", "NO STATUS DATE (2)", "WITHIN LIMIT (5)", "CLOSED (1)"]) expect(body).toContain(title);
-    // Only the "Stuck" filter: one table.
+    const d = buildEmailDraft(dana, all);
+    for (const line of ["- Stuck: 12 (longest wait 20 days)", "- No status date: 2", "- Within limit: 5", "- Closed: 1"]) expect(d.body).toContain(line);
+    expect(d.body).toContain("is in the attached page (20 candidates)");
+    expect(d.html).not.toContain("<table");
+    expect(d.html!.match(/<li>/g)).toHaveLength(4 + 4);
+    // Only the "Stuck" filter: only the stuck count.
     const stuckOnly = buildEmailDraft(dana, dana.stuck);
-    expect(stuckOnly.html!.match(/<table/g)).toHaveLength(1);
-    expect(stuckOnly.body).not.toContain("Quinn Santos");
+    expect(stuckOnly.body).toContain("- Stuck: 12");
+    expect(stuckOnly.body).not.toContain("No status date:");
+    expect(stuckOnly.body).not.toContain("Within limit:");
   });
 
-  it("escapes text from the file in the formatted email", () => {
-    const odd = { ...dana.stuck[0], name: "<b>Ann & Co</b>" };
+  it("summarizes from the rows: counts, longest wait and stuck per status", () => {
+    const sum = summarize([...dana.stuck, ...dana.needsDate]);
+    expect(sum.counts).toEqual([
+      { kind: "stuck", count: 12 },
+      { kind: "needsDate", count: 2 },
+    ]);
+    expect(sum.longestWait).toBe(20);
+    expect(sum.stuckByStatus.reduce((n, s) => n + s.count, 0)).toBe(12);
+    expect(sum.total).toBe(14);
+  });
+
+  it("escapes status names from the file in the formatted email", () => {
+    const odd = { ...dana.stuck[0]!, status: "<b>Odd & Co</b>" };
     const html = buildEmailDraft({ ...dana, stuck: [odd], needsDate: [] }).html!;
-    expect(html).toContain("&lt;b&gt;Ann &amp; Co&lt;/b&gt;");
-    expect(html).not.toContain("<b>Ann");
-  });
-
-  it("mentions a candidate's other applications", () => {
-    const d = buildEmailDraft(dana);
-    expect(d.body).toContain("Also applied: Plumber (Mike Torres)");
+    expect(html).toContain("&lt;b&gt;Odd &amp; Co&lt;/b&gt;");
+    expect(html).not.toContain("<b>Odd");
   });
 
   it("writes a different note for Unassigned candidates", () => {
@@ -62,7 +83,9 @@ describe("email drafts", () => {
 
   it("says so when nobody is stuck", () => {
     const empty = { ...dana, stuck: [], needsDate: [] };
-    expect(buildEmailDraft(empty).body).toContain("nobody on your list is stuck");
+    const body = buildEmailDraft(empty).body;
+    expect(body).toContain("nobody on your list is stuck");
+    expect(body).not.toContain("attached page");
   });
 });
 
@@ -100,25 +123,17 @@ describe("Gmail compose links", () => {
     expect(new URL(url).searchParams.get("su")).toBe("Stuck candidates – Mon 30 Nov 2026");
     expect(new URL(url).searchParams.get("body")).toBe("Hi");
   });
-  it("list as many candidates as fit when a manager has too many for one link", () => {
+  it("fit in one link however many candidates a manager has: the email is only a summary", () => {
     const big = ok(runFile("samples/large_12000.csv", SAMPLE_AS_OF, DEFAULT_RULES));
-    const m = big.managers[0];
-    const rows = [...m.stuck, ...m.needsDate];
-    const { url, listed, total } = buildGmailCompose(m, rows, SAMPLE_AS_OF);
-    expect(total).toBe(rows.length);
-    expect(listed).toBeGreaterThan(5);
-    expect(listed).toBeLessThan(total);
+    const m = big.managers[0]!;
+    const rows = [...m.stuck, ...m.needsDate, ...m.waiting, ...m.closed];
+    const { url } = buildGmailCompose(m, rows, SAMPLE_AS_OF);
     expect(url.length).toBeLessThanOrEqual(GMAIL_URL_LIMIT);
-    const body = new URL(url).searchParams.get("body")!;
-    expect(body).toContain(`${(total - listed).toLocaleString("en-US")} more candidates: see the attached page (open it in your browser).`);
+    const params = new URL(url).searchParams;
+    expect(params.get("su")).toBe("Stuck candidates – Mon 30 Nov 2026");
+    const body = params.get("body")!;
+    expect(body).toContain(`attached page (${rows.length.toLocaleString("en-US")} candidates)`);
     expect(body.trim().endsWith("Thanks,")).toBe(true);
-  });
-  it("fit the sample's longest email (Dana Wu, every type) in full", () => {
-    const r = ok(runFile("samples/sample_export.csv", SAMPLE_AS_OF, DEFAULT_RULES));
-    const dana = r.managers.find((m) => m.name === "Dana Wu")!;
-    const all = [...dana.stuck, ...dana.needsDate, ...dana.waiting, ...dana.closed];
-    const res = buildGmailCompose(dana, all, SAMPLE_AS_OF);
-    expect(res.listed).toBe(all.length);
   });
   it("fit the sample's longest stuck email (Dana Wu) in full", () => {
     const r = ok(runFile("samples/sample_export.csv", SAMPLE_AS_OF, DEFAULT_RULES));

@@ -3,11 +3,10 @@
  *
  *   analyzeFile(bytes, fileName, { asOf, rules }) -> AnalysisOutcome   (sniffs file type and encoding first)
  *   analyzeText(text, fileName, { asOf, rules })  -> AnalysisOutcome
- *   buildEmailDraft(report, rows?) -> EmailDraft { body, html }        (email for one manager, a table per type)
+ *   buildEmailDraft(report, rows?) -> EmailDraft { body, html }        (email for one manager: a summary, no list)
  *   buildGmailComposeUrl(draft)                   -> { url, bodyIncluded } (Gmail compose link)
  *   buildMimeMessage(draft, attachments) / base64Url -> raw message for the Gmail API
  *   candidateSheet(rows, name) + buildXlsx(sheet)  -> .xlsx bytes of the candidate table
- *   buildHtmlReport({ title, asOf, managers })      -> one .html page with the filters and table, like the app
  */
 export * from "./types";
 export { analyzeFile, analyzeText, type AnalyzeOptions } from "./pipeline";
@@ -18,13 +17,14 @@ export {
   buildGmailComposeUrl,
   buildMimeMessage,
   emailSubject,
+  summarize,
+  type EmailSummary,
   daysText,
   GMAIL_COMPOSE_URL,
   GMAIL_URL_LIMIT,
   type EmailAttachment,
 } from "./email";
 export { buildXlsx, safeSheetName, XLSX_MIME, type XlsxCell, type XlsxSheet } from "./xlsx";
-export { buildHtmlReport, HTML_MIME, type ReportFilter } from "./html-report";
 export {
   alsoAppliedText,
   candidateSheet,

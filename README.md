@@ -15,11 +15,11 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 3. The table opens on every candidate in the file, stuck ones first. The buttons above it filter what you see: **All** (the default), **Stuck**, **No status date**, **Within limit** and **Closed**. The number next to each name in the **Hiring manager** dropdown is how many candidates need action.
 4. Pick each hiring manager from the **Hiring manager** dropdown. For each one:
    - Check the table. Each row is one candidate: job, status, how many days they have waited, the next action and why.
-   - Click **Send in Gmail**. Gmail opens a new email with a short subject ("Stuck candidates – Mon 30 Nov 2026") and the text already written, in one section per type in view (Stuck, No status date, and so on). Type the manager's address, check it and click Send. Until you do, Gmail keeps it in your Drafts.
-   - Want only the stuck candidates in the email? Click **Stuck** before **Send in Gmail**: the email lists exactly what the table shows.
-   - A manager with a very long list: a Gmail link can only hold so much, so the email lists the most urgent candidates first and says how many more there are. The full list downloads as a web page at the same moment; drag it from your downloads into the email.
+   - Click **Send in Gmail**. Gmail opens a new email with a short subject ("Stuck candidates – Mon 30 Nov 2026") and a summary already written: how many candidates are stuck (and the longest wait), how many have no status date, are within their limit or are closed, and what the stuck ones are waiting at. No candidate is named in the email.
+   - The list itself downloads as a web page at the same moment. Drag it from your downloads into the email, type the manager's address, check it and click Send. Until you do, Gmail keeps it in your Drafts.
+   - Want the summary to cover only the stuck candidates? Click **Stuck** before **Send in Gmail**: it counts exactly what the table shows.
    - With the optional Gmail setup below, the email is saved as a Gmail draft with a proper table for each section.
-   - **Download page** saves one web page (`.html`) with the same filters and table as this screen, for the manager you picked (or everyone, with **All managers**). It opens in any browser, works offline, and opens on the filter you had picked.
+   - **Download page** saves this screen as one web page (`.html`) for the manager you picked (or everyone, with **All managers**). It is the same screen, not a copy of it: the same filters, table and candidate details, without the buttons. It opens in any browser, works offline, and opens where you were.
    - If the page shows **Create all drafts in Gmail** above the table, one click saves every manager's email in your Gmail Drafts at once (see the optional setup below).
 5. Pick **Unassigned** from the dropdown. These candidates have no hiring manager in Discovered, so handle them yourself or forward them.
 6. The **Notes** column flags odd rows: a status the page doesn't recognise, a date it can't read, or duplicate rows merged into one. The gear icon opens **Settings**; the upload icon loads another file.
@@ -28,7 +28,7 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 
 ### Optional: drafts saved straight to Gmail
 
-Done once by whoever deploys the page. It makes **Send in Gmail** save the formatted email as a draft with the page attached (any number of candidates), and adds **Create all drafts in Gmail**: one click saves a draft for every manager, each with their own page attached. Without it, everything still works: **Send in Gmail** opens the email as plain text, because that's all a Gmail link can carry.
+Done once by whoever deploys the page. It makes **Send in Gmail** save the formatted email as a draft with the page attached (any number of candidates), and adds **Create all drafts in Gmail**: one click saves a draft for every manager, each with their own page attached. Without it, everything still works: **Send in Gmail** opens the summary as plain text and downloads the page for you to drag in, because a Gmail link can't carry a file.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
 2. Set up the **OAuth consent screen**. Use **Internal** if the office manager is on the company's Google Workspace. Otherwise use **External** in testing mode and add her Gmail address as a test user.
@@ -103,7 +103,8 @@ Choices and trade-offs are in [DECISIONS.md](DECISIONS.md). What I would build n
 | `src/core/classify.ts` | Stuck or not, days waiting, grouping by manager |
 | `src/core/email.ts` | Email text, Gmail compose links and Gmail API messages (with attachments) |
 | `src/core/table.ts` | What each table column says, shared by the page and the spreadsheet |
-| `src/core/html-report.ts` | The exported page: one self-contained `.html` file with the filters and table, no libraries |
+| `src/lib/export-page.ts` | The downloadable page: the app's own results screen frozen into one `.html` file, with the page's live styles |
+| `src/viewer/`, `scripts/build-viewer.mjs` | The page's script: the app's `ResultsView` bundled read-only into `public/export-viewer.js` (rebuilt by `npm run dev` and `npm run build`) |
 | `src/core/xlsx.ts` | Small `.xlsx` writer: one sheet, text and numbers, no dependencies (no longer used by the page) |
 | `src/lib/gmail.ts` | Google sign-in and saving drafts to Gmail, in the browser |
 | `src/components/` | The page |

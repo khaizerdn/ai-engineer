@@ -1,21 +1,9 @@
 import { formatDay } from "./dates";
-import { nextActionText, statusDateText, TYPE_LABELS, whyText } from "./table";
+import { TYPE_LABELS } from "./table";
 import type { ClassifiedApplication, DayNumber, EmailDraft, ManagerReport, Verdict } from "./types";
 
-function line(a: ClassifiedApplication): string {
-  return a.job ? `${a.name} - ${a.job}` : a.name;
-}
-
-function alsoApplied(a: ClassifiedApplication): string | null {
-  if (!a.otherApplications.length) return null;
-  const parts = a.otherApplications.map(
-    (o) => `${o.job || "another job"}${o.manager ? ` (${o.manager})` : ""}: ${o.status || "no status"}`,
-  );
-  return `Also applied: ${parts.join("; ")}`;
-}
-
 function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
+  return `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 }
 
 /** "20 days", "No date" or "—": the Days waiting column. */
@@ -28,34 +16,16 @@ export function daysText(a: ClassifiedApplication): string {
 
 const KIND_ORDER: Verdict["kind"][] = ["stuck", "needsDate", "waiting", "closed"];
 
-/** The rows split into one group per type, in the order the email shows them. Empty groups are left out. */
-function groupByKind(rows: ClassifiedApplication[]) {
-  return KIND_ORDER.map((kind) => ({ kind, rows: rows.filter((a) => a.verdict.kind === kind) })).filter((g) => g.rows.length);
-}
+/** What each count means, after the number: "12 stuck: waiting on us past their time limit". */
+const KIND_NOTES: Record<Verdict["kind"], string> = {
+  stuck: "waiting on us past their time limit",
+  needsDate: "no status date in Discovered, so please check them",
+  waiting: "still within their time limit",
+  closed: "rejected, hired or withdrawn",
+};
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-const HTML_COLUMNS: { label: string; value: (a: ClassifiedApplication) => string }[] = [
-  { label: "Candidate", value: (a) => a.name },
-  { label: "Email", value: (a) => a.email },
-  { label: "Job title", value: (a) => a.job },
-  { label: "Status", value: (a) => a.status },
-  { label: "Status date", value: statusDateText },
-  { label: "Days waiting", value: daysText },
-  { label: "Next action", value: nextActionText },
-  { label: "Why", value: whyText },
-];
-
-const CELL = "border:1px solid #e4e4e7;padding:6px 10px;text-align:left;vertical-align:top;";
-
-function htmlTable(rows: ClassifiedApplication[]): string {
-  const head = HTML_COLUMNS.map((c) => `<th style="${CELL}background:#f4f4f5;font-weight:600;white-space:nowrap;">${c.label}</th>`).join("");
-  const body = rows
-    .map((a) => `<tr>${HTML_COLUMNS.map((c) => `<td style="${CELL}">${escapeHtml(c.value(a)) || "—"}</td>`).join("")}</tr>`)
-    .join("");
-  return `<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;margin:0 0 16px;"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 /** A short subject: "Stuck candidates – Mon 30 Nov 2026", or "Candidates with no hiring manager – …". */
@@ -63,39 +33,51 @@ export function emailSubject(report: ManagerReport, asOf: DayNumber): string {
   return `${report.isUnassigned ? "Candidates with no hiring manager" : "Stuck candidates"} – ${formatDay(asOf)}`;
 }
 
-/** One candidate in the plain-text email. */
-function textLines(a: ClassifiedApplication, n: number): string[] {
-  const v = a.verdict;
-  const since = a.statusDate !== null ? ` since ${statusDateText(a)}` : "";
-  if (v.kind === "stuck") {
-    const out = [`${n}. ${line(a)}`, `   ${a.status}${since}: ${plural(v.days, "day")}`, `   Why: ${v.reason}`, `   Next: ${v.nextAction}`];
-    const also = alsoApplied(a);
-    if (also) out.push(`   ${also}`);
-    return out;
+/** The numbers the email gives instead of a list. */
+export interface EmailSummary {
+  /** How many of each type, in the order the email shows them; types with nobody are left out. */
+  counts: { kind: Verdict["kind"]; count: number }[];
+  /** The longest wait among the stuck candidates, in days. */
+  longestWait: number | null;
+  /** Stuck candidates per status, most first. */
+  stuckByStatus: { status: string; count: number }[];
+  total: number;
+}
+
+export function summarize(rows: ClassifiedApplication[]): EmailSummary {
+  const counts = KIND_ORDER.map((kind) => ({ kind, count: rows.filter((a) => a.verdict.kind === kind).length })).filter(
+    (c) => c.count > 0,
+  );
+  let longestWait: number | null = null;
+  const byStatus = new Map<string, number>();
+  for (const a of rows) {
+    if (a.verdict.kind !== "stuck") continue;
+    longestWait = Math.max(longestWait ?? 0, a.verdict.days);
+    byStatus.set(a.status, (byStatus.get(a.status) ?? 0) + 1);
   }
-  if (v.kind === "needsDate") return [`${n}. ${line(a)}`, `   ${a.status}, no status date`, `   Next: ${v.nextAction}`];
-  if (v.kind === "waiting") return [`${n}. ${line(a)}: ${a.status}${since}, ${plural(v.days, "day")}`];
-  return [`${n}. ${line(a)}: ${a.status}`];
+  const stuckByStatus = [...byStatus]
+    .map(([status, count]) => ({ status, count }))
+    .sort((x, y) => y.count - x.count || x.status.localeCompare(y.status));
+  return { counts, longestWait, stuckByStatus, total: rows.length };
 }
 
 /**
- * The email for one hiring manager: a greeting, then one section per type (Stuck, No status date,
- * Within limit, Closed) for the rows given. `body` is plain text, which is all a Gmail link can
- * carry; `html` is the same email with a table per section, for drafts saved through the Gmail API.
- * Without `rows`, the email lists the manager's stuck and no-status-date candidates.
- * With `maxRows`, only the first rows are listed and a line says how many more there are.
+ * The email for one hiring manager: a greeting, a short summary of the candidates in view (how
+ * many of each type, the longest wait, and what the stuck ones are waiting on), and a pointer to
+ * the attached page for the list itself. No candidate is named: the email stays short, and the
+ * names travel in the attachment. `body` is plain text, which is all a Gmail link can carry;
+ * `html` is the same email formatted, for drafts saved through the Gmail API.
+ * Without `rows`, the summary covers the manager's stuck and no-status-date candidates.
  */
 export function buildEmailDraft(
   report: ManagerReport,
   rows?: ClassifiedApplication[],
-  opts: { asOf?: DayNumber; maxRows?: number } = {},
+  opts: { asOf?: DayNumber } = {},
 ): EmailDraft {
   const all = rows ?? [...report.stuck, ...report.needsDate];
-  const list = opts.maxRows !== undefined ? all.slice(0, opts.maxRows) : all;
-  const left = all.length - list.length;
-  const groups = groupByKind(list);
-  const stuckCount = all.filter((a) => a.verdict.kind === "stuck").length;
-  const actionCount = stuckCount + all.filter((a) => a.verdict.kind === "needsDate").length;
+  const sum = summarize(all);
+  const stuckCount = sum.counts.find((c) => c.kind === "stuck")?.count ?? 0;
+  const actionCount = stuckCount + (sum.counts.find((c) => c.kind === "needsDate")?.count ?? 0);
 
   const firstName = report.isUnassigned ? "" : report.name.split(" ")[0];
   const greeting = firstName ? `Hi ${firstName},` : "Hi,";
@@ -104,23 +86,32 @@ export function buildEmailDraft(
       ? "Good news: nobody on your list is stuck this week."
       : report.isUnassigned
         ? "These candidates have no hiring manager in Discovered, so nobody is following them up. Could you pick them up or forward them to the right person?"
-        : `${stuckCount === 1 && actionCount === 1 ? "This candidate is" : "These candidates are"} waiting on us. Could you take the next step this week?`;
+        : `${actionCount === 1 ? "One candidate is" : "Some candidates are"} waiting on us. Could you take the next step this week?`;
+  const heading = opts.asOf !== undefined ? `Summary, counted up to ${formatDay(opts.asOf)}:` : "Summary:";
+
+  const countLines = sum.counts.map((c) => {
+    const wait = c.kind === "stuck" && sum.longestWait !== null ? ` (longest wait ${plural(sum.longestWait, "day")})` : "";
+    return `${TYPE_LABELS[c.kind]}: ${c.count.toLocaleString("en-US")}${wait}, ${KIND_NOTES[c.kind]}`;
+  });
+  const statusLines = sum.stuckByStatus.map((s) => `${s.status}: ${s.count.toLocaleString("en-US")}`);
+  const pointer =
+    sum.total > 0
+      ? `The full list, with each candidate's next step, is in the attached page (${plural(sum.total, "candidate")}). Open it in your browser.`
+      : "";
 
   const text: string[] = [greeting, "", intro];
   const html: string[] = [`<p>${escapeHtml(greeting)}</p>`, `<p>${escapeHtml(intro)}</p>`];
-
-  for (const g of groups) {
-    const total = all.filter((a) => a.verdict.kind === g.kind).length;
-    const title = `${TYPE_LABELS[g.kind]} (${total})`;
-    html.push(`<p style="margin:16px 0 6px;"><b>${escapeHtml(title)}</b></p>`, htmlTable(g.rows));
-    // A blank line under the title and between candidates, so each one is easy to pick out.
-    text.push("", title.toUpperCase());
-    g.rows.forEach((a, i) => text.push("", ...textLines(a, i + 1)));
+  if (countLines.length) {
+    text.push("", heading, ...countLines.map((l) => `- ${l}`));
+    html.push(`<p style="margin:16px 0 6px;"><b>${escapeHtml(heading)}</b></p>`, list(countLines));
   }
-  if (left > 0) {
-    const more = `...and ${left.toLocaleString("en-US")} more ${left === 1 ? "candidate" : "candidates"}: see the attached page (open it in your browser).`;
-    text.push("", more);
-    html.push(`<p>${escapeHtml(more)}</p>`);
+  if (statusLines.length) {
+    text.push("", "The stuck candidates are waiting at:", ...statusLines.map((l) => `- ${l}`));
+    html.push(`<p style="margin:16px 0 6px;"><b>The stuck candidates are waiting at:</b></p>`, list(statusLines));
+  }
+  if (pointer) {
+    text.push("", pointer);
+    html.push(`<p>${escapeHtml(pointer)}</p>`);
   }
 
   text.push("", "Thanks,");
@@ -130,6 +121,10 @@ export function buildEmailDraft(
     body: text.join("\n"),
     html: `<div style="font-family:Arial,sans-serif;font-size:14px;">${html.join("")}</div>`,
   };
+}
+
+function list(lines: string[]): string {
+  return `<ul style="margin:0 0 12px;padding-left:20px;">${lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>`;
 }
 
 /** Gmail's compose window with nothing filled in. */
@@ -241,26 +236,7 @@ export function buildGmailComposeUrl(draft: EmailDraft): { url: string; bodyIncl
   return full.length <= GMAIL_URL_LIMIT ? { url: full, bodyIncluded: true } : { url: base, bodyIncluded: false };
 }
 
-/**
- * The Gmail link for one manager's email, listing as many of the rows as fit in a link
- * (most urgent first, as the rows are ordered) and saying how many more there are.
- */
-export function buildGmailCompose(
-  report: ManagerReport,
-  rows: ClassifiedApplication[],
-  asOf: DayNumber,
-): { url: string; listed: number; total: number } {
-  const fits = (n: number) => buildGmailComposeUrl(buildEmailDraft(report, rows, { asOf, maxRows: n })).bodyIncluded;
-  if (fits(rows.length)) {
-    return { url: buildGmailComposeUrl(buildEmailDraft(report, rows, { asOf })).url, listed: rows.length, total: rows.length };
-  }
-  // Binary search for the most rows that still fit.
-  let lo = 0;
-  let hi = rows.length - 1;
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2);
-    if (fits(mid)) lo = mid;
-    else hi = mid - 1;
-  }
-  return { url: buildGmailComposeUrl(buildEmailDraft(report, rows, { asOf, maxRows: lo })).url, listed: lo, total: rows.length };
+/** The Gmail link for one manager's email: the subject and the summary filled in. */
+export function buildGmailCompose(report: ManagerReport, rows: ClassifiedApplication[], asOf: DayNumber): { url: string } {
+  return { url: buildGmailComposeUrl(buildEmailDraft(report, rows, { asOf })).url };
 }

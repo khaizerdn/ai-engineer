@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createGmailDraft, gmailDraftUrl, GmailError } from "@/lib/gmail";
-import { HTML_MIME } from "@/core";
+import { HTML_MIME } from "@/lib/export-page";
 
 const draft = { body: "Hi Dana,\nThanks," };
 

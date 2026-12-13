@@ -52,3 +52,6 @@ next-env.d.ts
 
 # example settings, safe to commit
 !.env.example
+
+# built from src/viewer by scripts/build-viewer.mjs (npm run dev / npm run build)
+/public/export-viewer.js

@@ -6,10 +6,8 @@ import { toast } from "sonner";
 import {
   buildEmailDraft,
   buildGmailCompose,
-  buildHtmlReport,
-  HTML_MIME,
   htmlFileName,
-  type ReportFilter,
+  type AnalysisResult,
   type ClassifiedApplication,
   type DayNumber,
   type ManagerReport,
@@ -17,6 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { downloadBytes } from "@/lib/download";
+import { buildExportPage, HTML_MIME } from "@/lib/export-page";
+import type { TypeFilter } from "@/components/ResultsView";
 import { createGmailDraft, gmailDraftUrl, gmailEnabled, GmailError, requestGmailToken } from "@/lib/gmail";
 
 interface EmailActionsProps {
@@ -31,7 +31,11 @@ interface EmailActionsProps {
   /** The managers in view. The exported page holds every candidate of theirs, with the filters. */
   scope: ManagerReport[];
   /** The type filter on screen; the exported page opens on it. */
-  filter: ReportFilter;
+  filter: TypeFilter;
+  /** The manager chosen in the dropdown ("" for all); the exported page opens on it. */
+  selectedManager: string;
+  /** The whole analysis; the exported page is this screen with only the managers in view. */
+  result: AnalysisResult;
   asOf: DayNumber;
   /** Start of the file name, e.g. "Stuck candidates". */
   fileLabel: string;
@@ -44,15 +48,38 @@ function openTab(url: string): Window | null {
   return tab;
 }
 
-export function EmailActions({ part, report, scopeName, rows, scope, filter, asOf, fileLabel }: EmailActionsProps) {
+export function EmailActions({
+  part,
+  report,
+  scopeName,
+  rows,
+  scope,
+  filter,
+  selectedManager,
+  result,
+  asOf,
+  fileLabel,
+}: EmailActionsProps) {
   const draft = useMemo(() => (report ? buildEmailDraft(report, rows, { asOf }) : null), [report, rows, asOf]);
   const fileName = htmlFileName(scopeName, asOf, fileLabel);
   const [busy, setBusy] = useState(false);
 
-  /** The exported page as bytes: the same filters and table as this screen, for everyone in view. */
-  function page(): Uint8Array {
-    const html = buildHtmlReport({ title: `Stuck candidates – ${scopeName}`, asOf, managers: scope, initialFilter: filter });
+  /** The exported page as bytes: this very screen, frozen, with everyone in view and the same filters. */
+  async function page(): Promise<Uint8Array> {
+    const html = await buildExportPage({
+      title: `Stuck candidates – ${scopeName}`,
+      result,
+      managers: scope,
+      manager: selectedManager,
+      type: filter,
+    });
     return new TextEncoder().encode(html);
+  }
+
+  function pageFailed(error: unknown) {
+    toast.error("The page could not be made", {
+      description: error instanceof Error ? error.message : "Something went wrong. Reload and try again.",
+    });
   }
 
   /** With Gmail connected: save the formatted email as a draft with the page attached, then open it. */
@@ -61,7 +88,7 @@ export function EmailActions({ part, report, scopeName, rows, scope, filter, asO
     setBusy(true);
     try {
       const token = await requestGmailToken();
-      const { messageId } = await createGmailDraft(token, draft, [{ fileName, mimeType: HTML_MIME, data: page() }]);
+      const { messageId } = await createGmailDraft(token, draft, [{ fileName, mimeType: HTML_MIME, data: await page() }]);
       const url = gmailDraftUrl(messageId);
       const description = `${fileName} is attached. Add the recipient, check it and click Send.`;
       if (openTab(url)) {
@@ -83,15 +110,21 @@ export function EmailActions({ part, report, scopeName, rows, scope, filter, asO
   }
 
   /**
-   * Without Gmail connected: open Gmail's compose window with the subject and email filled in.
-   * A link can't carry a file, so when the list is too long for it, the page downloads for her to
-   * drag into the email.
+   * Without Gmail connected: open Gmail's compose window with the subject and summary filled in.
+   * A link can't carry a file, so the page with the list downloads for her to drag into the email.
    */
-  function compose() {
+  async function compose() {
     if (!report) return;
-    const { url, listed, total } = buildGmailCompose(report, rows, asOf);
+    const { url } = buildGmailCompose(report, rows, asOf);
+    // Open Gmail first, while the click still counts: the browser blocks pop-ups opened later.
     const tab = openTab(url);
-    if (listed < total) downloadBytes(page(), fileName, HTML_MIME);
+    let downloaded = false;
+    try {
+      downloadBytes(await page(), fileName, HTML_MIME);
+      downloaded = true;
+    } catch (error) {
+      pageFailed(error);
+    }
     if (!tab) {
       toast.error("Your browser blocked the Gmail window", {
         description: "Allow pop-ups for this page, then try again.",
@@ -100,20 +133,23 @@ export function EmailActions({ part, report, scopeName, rows, scope, filter, asO
       });
       return;
     }
-    if (listed < total) {
-      toast.warning(`The email lists the first ${listed} of ${total.toLocaleString("en-US")} candidates`, {
-        description: `That's as much as a Gmail link can hold, so ${fileName}, a page with all of them, has downloaded. Drag it from your downloads into the email, add the recipient and click Send.`,
-        duration: 20000,
-      });
-    } else {
-      toast.success(`Opened in Gmail for ${report.name}`, { description: "Add the recipient, check it and click Send." });
-    }
+    toast.success(`Opened in Gmail for ${report.name}`, {
+      description: downloaded
+        ? `The email has the summary. Drag ${fileName} (the list) from your downloads into it, add the recipient and click Send.`
+        : "The email has the summary. Add the recipient and click Send.",
+      duration: 20000,
+    });
   }
 
-  function downloadPage() {
-    downloadBytes(page(), fileName, HTML_MIME);
+  async function downloadPage() {
+    try {
+      downloadBytes(await page(), fileName, HTML_MIME);
+    } catch (error) {
+      pageFailed(error);
+      return;
+    }
     toast.success("Page downloaded", {
-      description: `${fileName}: open it in any browser. It has the same filters as this page.`,
+      description: `${fileName}: open it in any browser. It looks and works like this page.`,
     });
   }
 
