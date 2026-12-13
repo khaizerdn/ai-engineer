@@ -10,9 +10,17 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 
 ## For the office manager: your Monday routine
 
+The numbers on the pictures match the steps below.
+
 1. In Discovered, export last week's applicants as a **CSV** file.
 2. Open the Stuck candidates page and drag the file onto it, or click **Choose CSV file**.
+
+   ![The start page: drag the CSV onto the box, or click Choose CSV file](docs/images/monday-1-upload.png)
+
 3. The table opens on every candidate in the file, stuck ones first. The buttons above it filter what you see: **All** (the default), **Stuck**, **No status date**, **Within limit** and **Closed**, and the **Hiring manager** dropdown narrows it to one manager. The search box under them finds candidates by anything in their row (name, email, job, status, next action…); every word typed must match. The search only changes what you see: emails and downloads still cover the manager and filter you picked.
+
+   ![The results screen: the hiring manager dropdown, the filters, the search box, Download page and Send in Gmail, Settings and Load another file, and one candidate row](docs/images/monday-2-results.png)
+
 4. Pick each hiring manager from the **Hiring manager** dropdown. For each one:
    - Check the table. Each row is one candidate: job, status, how many days they have waited, the next action and why.
    - Click **Send in Gmail**. Gmail opens a new email with a short subject ("Stuck candidates – Mon 30 Nov 2026") and a summary already written: how many candidates are stuck (and the longest wait), how many have no status date, are within their limit or are closed, and what the stuck ones are waiting at. No candidate is named in the email.
