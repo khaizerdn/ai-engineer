@@ -3,9 +3,11 @@
 import { useState } from "react";
 import type { ClassifiedApplication } from "@/core/types";
 import { alsoAppliedText, nextActionText, notesText, scoreText, statusDateText, whyText } from "@/core/table";
+import { Avatar } from "@/components/Avatar";
+import { CandidateDetails } from "@/components/CandidateDetails";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { avatarColour, daysBadge, initials, statusDot, TYPE_LABELS, TYPE_TAG } from "@/lib/look";
+import { daysBadge, statusDot, TYPE_LABELS, TYPE_TAG } from "@/lib/look";
 import { num } from "@/lib/text";
 
 const PAGE_SIZE = 100;
@@ -37,21 +39,6 @@ const COLUMNS = [
 
 const TOTAL_WIDTH = COLUMNS.reduce((n, c) => n + c.width, 0);
 
-function Avatar({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
-  return (
-    <span
-      aria-hidden
-      className={cn(
-        "inline-grid shrink-0 place-items-center rounded-full font-semibold text-white",
-        avatarColour(name),
-        size === "md" ? "size-6 text-[10px]" : "size-5 text-[9px]",
-      )}
-    >
-      {initials(name)}
-    </span>
-  );
-}
-
 /** One cell: a single line, cut off with "…" when too long, full text on hover. */
 function Cell({
   children,
@@ -69,8 +56,8 @@ function Cell({
       title={title}
       className={cn(
         "h-10 overflow-hidden border-r border-b border-zinc-100 px-3 text-sm whitespace-nowrap text-ellipsis",
-        sticky === "row" && "sticky left-0 z-10 bg-white group-hover:bg-zinc-50",
-        sticky === "candidate" && "sticky left-16 z-10 border-r-zinc-200 bg-white group-hover:bg-zinc-50",
+        sticky === "row" && "sticky left-0 z-10 bg-white group-hover:bg-zinc-50 group-focus-visible:bg-zinc-50",
+        sticky === "candidate" && "sticky left-16 z-10 border-r-zinc-200 bg-white group-hover:bg-zinc-50 group-focus-visible:bg-zinc-50",
         className,
       )}
     >
@@ -86,7 +73,14 @@ interface CandidateTableProps {
 
 export function CandidateTable({ rows, emptyText }: CandidateTableProps) {
   const [showAll, setShowAll] = useState(false);
+  const [selected, setSelected] = useState<ClassifiedApplication | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const visible = showAll ? rows : rows.slice(0, PAGE_SIZE);
+
+  const openDetails = (app: ClassifiedApplication) => {
+    setSelected(app);
+    setDetailsOpen(true);
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -124,7 +118,20 @@ export function CandidateTable({ rows, emptyText }: CandidateTableProps) {
               const date = statusDateText(app);
               const score = scoreText(app);
               return (
-                <tr key={app.id} data-testid={TEST_IDS[app.verdict.kind]} className="group hover:bg-zinc-50">
+                <tr
+                  key={app.id}
+                  data-testid={TEST_IDS[app.verdict.kind]}
+                  tabIndex={0}
+                  aria-label={`Show details for ${app.name}`}
+                  onClick={() => openDetails(app)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openDetails(app);
+                    }
+                  }}
+                  className="group cursor-pointer outline-none hover:bg-zinc-50 focus-visible:bg-zinc-50 focus-visible:[&>td]:shadow-[inset_0_2px_0_0_var(--color-sky-500),inset_0_-2px_0_0_var(--color-sky-500)]"
+                >
                   <Cell sticky="row" className="text-right text-xs text-zinc-400 tabular-nums">
                     {app.row}
                   </Cell>
@@ -212,6 +219,7 @@ export function CandidateTable({ rows, emptyText }: CandidateTableProps) {
           </Button>
         </div>
       )}
+      <CandidateDetails app={selected} open={detailsOpen} onOpenChange={setDetailsOpen} />
     </div>
   );
 }

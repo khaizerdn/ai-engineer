@@ -145,6 +145,33 @@ test.describe("stuck candidates page", () => {
     await expect(page.getByText("Nothing is uploaded")).toBeVisible();
   });
 
+  test("clicking a candidate opens a modal with everything about them", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-30T12:00:00"));
+    await page.goto("/");
+    await page.getByTestId("try-sample").click();
+    await page.getByTestId("manager-select").click();
+    await page.getByTestId("manager-option-dana wu").click();
+
+    await page.getByTestId("stuck-row").first().click();
+    const details = page.getByTestId("candidate-details");
+    await expect(details).toBeVisible();
+    await expect(details.getByRole("heading", { name: "Kai Lopez" })).toBeVisible();
+    for (const text of ["kai.lopez@example.com", "Stuck", "20 days", "Tue 10 Nov 2026", "Dana Wu", "Job title", "Assessment score"]) {
+      await expect(details).toContainText(text);
+    }
+    await details.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    await page.screenshot({ path: join(SHOTS, "12-candidate-details.png") });
+    await page.keyboard.press("Escape");
+    await expect(details).toBeHidden();
+
+    // Keyboard: focus a row and press Enter.
+    await page.getByTestId("stuck-row").nth(1).focus();
+    await page.keyboard.press("Enter");
+    await expect(details).toBeVisible();
+    await details.getByRole("button", { name: "Close" }).click();
+    await expect(details).toBeHidden();
+  });
+
   test("messy file: the table still appears and odd rows are flagged", async ({ page }) => {
     await upload(page, "samples/messy/blank_fields.csv");
     await expect(page.getByTestId("results")).toBeVisible();
