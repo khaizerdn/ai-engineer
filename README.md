@@ -6,6 +6,17 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 
 ![Results for the sample file](evidence/screenshots/02-sample-all.png)
 
+## What to submit
+
+| # | Item from the exercise | Where it is |
+|---|---|---|
+| 1 | **The result:** code and a README that says how to run it | This repository. [Run it locally](#for-reviewers-run-it-locally-about-3-minutes) |
+| 2 | **Definition of "done"** and questions for the customer | [DEFINITION_OF_DONE.md](DEFINITION_OF_DONE.md) |
+| 3 | **Evidence I checked my own work** | [evidence/](evidence/): [unit tests](evidence/unit-tests.txt), [browser tests](evidence/browser-tests.txt), [screenshots](evidence/screenshots/) of normal and messy input |
+| 4 | **Raw agent session logs** | [agent-logs/](agent-logs/) |
+| 5 | **Short note:** what I'd build next, and what's reusable | [NOTE.md](NOTE.md) |
+| 6 | **Setup video,** GitHub and website | [Setup video and links](#setup-video-and-links) |
+
 ---
 
 ## For the office manager: your Monday routine
@@ -120,3 +131,9 @@ Choices and trade-offs are in [DECISIONS.md](DECISIONS.md). What I would build n
 | `samples/` | The sample export (typed from the PDF provided), messy test files, generator for large files |
 
 > The sample was provided as a PDF printout, so `samples/sample_export.csv` was typed from it: 47 rows, checked by row count. If the original CSV differs, the tests in `tests/core/sample.test.ts` will show where.
+
+## Setup video and links
+
+- Setup video: _(add the link here)_
+- GitHub: https://github.com/khaizerdn
+- Website: https://khaizerdn.com
