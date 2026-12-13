@@ -2,7 +2,7 @@
 
 Turn the weekly applicant export from Discovered into each hiring manager's list of stuck candidates, with an email ready to send.
 
-**Live page:** _(add the Vercel link here after deploying)_
+**Live page:** https://ai-engineer-lemon.vercel.app
 
 ![Results for the sample file](evidence/screenshots/02-sample-all.png)
 
