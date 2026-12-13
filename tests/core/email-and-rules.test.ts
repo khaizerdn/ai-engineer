@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEmailDraft, buildEml, DEFAULT_RULES, parseRules } from "@/core";
+import { base64Url, buildEmailDraft, buildEml, buildGmailComposeUrl, buildMimeMessage, DEFAULT_RULES, GMAIL_URL_LIMIT, parseRules } from "@/core";
 import defaultRules from "@/rules/default.json";
 import { ok, runFile, SAMPLE_AS_OF } from "./helpers";
 
@@ -67,5 +67,55 @@ describe("rules file", () => {
     const res = parseRules(broken);
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.message).toContain('"New candidate" needs either');
+  });
+});
+
+describe("Gmail compose links", () => {
+  it("fill in To, Subject and the whole body", () => {
+    const draft = { to: "zoë@example.com", subject: "Stuck for Zoë & co #1", body: "Hi Zoë,\n\n1. A & B #2\nThanks," };
+    const { url, bodyIncluded } = buildGmailComposeUrl(draft);
+    expect(bodyIncluded).toBe(true);
+    expect(url.startsWith("https://mail.google.com/mail/?view=cm&fs=1")).toBe(true);
+    const params = new URL(url).searchParams;
+    expect(params.get("to")).toBe("zoë@example.com");
+    expect(params.get("su")).toBe(draft.subject);
+    expect(params.get("body")).toBe(draft.body);
+  });
+  it("leave out an address that is not valid", () => {
+    const { url } = buildGmailComposeUrl({ to: "not an address", subject: "x", body: "y" });
+    expect(new URL(url).searchParams.has("to")).toBe(false);
+  });
+  it("cannot be broken by line breaks hidden in the subject", () => {
+    const { url } = buildGmailComposeUrl({ to: "", subject: "Hi\r\nBcc: evil@example.com", body: "" });
+    expect(new URL(url).searchParams.get("su")).toBe("Hi Bcc: evil@example.com");
+  });
+  it("drop the body, but keep To and Subject, when the email is too long for a link", () => {
+    const { url, bodyIncluded } = buildGmailComposeUrl({ to: "dana@example.com", subject: "Long", body: "x".repeat(GMAIL_URL_LIMIT) });
+    expect(bodyIncluded).toBe(false);
+    expect(url.length).toBeLessThanOrEqual(GMAIL_URL_LIMIT);
+    const params = new URL(url).searchParams;
+    expect(params.get("to")).toBe("dana@example.com");
+    expect(params.has("body")).toBe(false);
+  });
+  it("fit the sample's longest email (Dana Wu) in full", () => {
+    const rules = { ...DEFAULT_RULES, managerEmails: { "Dana Wu": "dana@example.com" } };
+    const r = ok(runFile("samples/sample_export.csv", SAMPLE_AS_OF, rules));
+    const dana = r.managers.find((m) => m.name === "Dana Wu")!;
+    expect(buildGmailComposeUrl(buildEmailDraft(dana, SAMPLE_AS_OF, { senderName: "Pat" })).bodyIncluded).toBe(true);
+  });
+});
+
+describe("Gmail API messages", () => {
+  it("are the .eml without the desktop-only unsent marker", () => {
+    const draft = { to: "dana@example.com", subject: "Zoë", body: "a\nb" };
+    const gmail = buildMimeMessage(draft, { unsent: false });
+    expect(gmail).not.toContain("X-Unsent");
+    expect(buildEml(draft)).toBe(gmail.replace("MIME-Version", "X-Unsent: 1\r\nMIME-Version"));
+  });
+  it("encode as URL-safe base64 that decodes back to the same UTF-8 text", () => {
+    const text = "Zoë ✓ ??>>~~ end";
+    const encoded = base64Url(text);
+    expect(encoded).toMatch(/^[A-Za-z0-9_-]+$/);
+    expect(Buffer.from(encoded, "base64url").toString("utf8")).toBe(text);
   });
 });

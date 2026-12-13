@@ -68,28 +68,64 @@ function headerSafe(value: string): string {
   return value.replace(/[\r\n\u0000-\u001f\u007f]+/g, " ").trim();
 }
 
+/** UTF-8 text as base64. Works in the browser and in Node. */
+function utf8Base64(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+  bytes.forEach((b) => (binary += String.fromCharCode(b)));
+  return btoa(binary);
+}
+
+/** URL-safe base64 with no padding, as the Gmail API expects for raw messages. */
+export function base64Url(value: string): string {
+  return utf8Base64(value).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
 function encodeHeader(value: string): string {
   const safe = headerSafe(value);
   // Plain ASCII can go as-is; anything else uses RFC 2047 base64 encoding.
   if (/^[\x20-\x7e]*$/.test(safe)) return safe;
-  const bytes = new TextEncoder().encode(safe);
-  let binary = "";
-  bytes.forEach((b) => (binary += String.fromCharCode(b)));
-  return `=?UTF-8?B?${btoa(binary)}?=`;
+  return `=?UTF-8?B?${utf8Base64(safe)}?=`;
 }
 
 const SIMPLE_EMAIL = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
 
-/** The contents of a .eml file. Mail programs (Outlook, Apple Mail, Thunderbird) open it as an unsent draft. */
-export function buildEml(draft: EmailDraft): string {
+/** The address, if it is one address we can safely put in a To: field. Otherwise "". */
+function validTo(value: string): string {
+  const to = headerSafe(value);
+  return to && SIMPLE_EMAIL.test(to) ? to : "";
+}
+
+/** A plain-text RFC 822 message. `unsent` marks it as a draft for desktop mail programs. */
+export function buildMimeMessage(draft: EmailDraft, opts: { unsent: boolean }): string {
   const headers: string[] = [];
-  const to = headerSafe(draft.to);
-  if (to && SIMPLE_EMAIL.test(to)) headers.push(`To: ${to}`);
+  const to = validTo(draft.to);
+  if (to) headers.push(`To: ${to}`);
   headers.push(`Subject: ${encodeHeader(draft.subject)}`);
-  headers.push("X-Unsent: 1");
+  if (opts.unsent) headers.push("X-Unsent: 1");
   headers.push("MIME-Version: 1.0");
   headers.push("Content-Type: text/plain; charset=UTF-8");
   headers.push("Content-Transfer-Encoding: 8bit");
   const body = draft.body.replace(/\r?\n/g, "\r\n");
   return `${headers.join("\r\n")}\r\n\r\n${body}\r\n`;
+}
+
+/** The contents of a .eml file. Mail programs (Outlook, Apple Mail, Thunderbird) open it as an unsent draft. */
+export function buildEml(draft: EmailDraft): string {
+  return buildMimeMessage(draft, { unsent: true });
+}
+
+/** Gmail stops opening compose links somewhere past this length, so stay well under it. */
+export const GMAIL_URL_LIMIT = 6000;
+
+/**
+ * A link that opens Gmail's compose window with the email filled in. Gmail keeps it in Drafts.
+ * If the email is too long for a link, the body is left out and `bodyIncluded` is false.
+ */
+export function buildGmailComposeUrl(draft: EmailDraft): { url: string; bodyIncluded: boolean } {
+  const base = "https://mail.google.com/mail/?view=cm&fs=1";
+  const to = validTo(draft.to);
+  const head = `${base}${to ? `&to=${encodeURIComponent(to)}` : ""}&su=${encodeURIComponent(headerSafe(draft.subject))}`;
+  const full = `${head}&body=${encodeURIComponent(draft.body)}`;
+  return full.length <= GMAIL_URL_LIMIT ? { url: full, bodyIncluded: true } : { url: head, bodyIncluded: false };
 }

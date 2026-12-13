@@ -33,7 +33,7 @@ A candidate is **stuck** when the next step is ours (the company's), and it has 
 ## Done means
 
 1. The office manager opens a web page, drops in the weekly CSV export, and gets one list per hiring manager. Each list shows every stuck candidate, why they are stuck, how many days they have waited, and the next action.
-2. Each list comes with an email draft that is ready to copy or download and send.
+2. Each list comes with an email draft that is ready to open in Gmail, copy, or download, and send.
 3. **Nothing is dropped silently.** Every row ends up in exactly one place:
    - a hiring manager's list
    - the "not stuck" count

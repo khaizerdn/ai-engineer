@@ -11,6 +11,8 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DataReport } from "@/components/DataReport";
 import { ManagerList } from "@/components/ManagerList";
+import { GmailAllDrafts } from "@/components/GmailAllDrafts";
+import { gmailEnabled } from "@/lib/gmail";
 import { plural } from "@/lib/text";
 
 interface ResultsViewProps {
@@ -119,46 +121,49 @@ export function ResultsView({
           </p>
         </div>
       ) : (
-        <Tabs value={active} onValueChange={setSelected} className="gap-0">
-          <div className="overflow-x-auto pb-1 print:hidden">
-            <TabsList className="h-auto! min-h-11 w-max">
-              {managers.map((m) => {
-                const value = tabValue(m.key, m.isUnassigned);
-                const count = m.stuck.length + m.needsDate.length;
-                return (
-                  <TabsTrigger
-                    key={value}
-                    value={value}
-                    data-testid={`manager-tab-${value}`}
-                    className="h-9 flex-none gap-2 px-3 text-sm"
-                  >
-                    {m.name}
-                    <Badge
-                      variant={count > 0 ? "default" : "secondary"}
-                      aria-label={`${count} to follow up`}
+        <>
+          {gmailEnabled && <GmailAllDrafts managers={managers} asOf={result.asOf} senderName={senderName} />}
+          <Tabs value={active} onValueChange={setSelected} className="gap-0">
+            <div className="overflow-x-auto pb-1 print:hidden">
+              <TabsList className="h-auto! min-h-11 w-max">
+                {managers.map((m) => {
+                  const value = tabValue(m.key, m.isUnassigned);
+                  const count = m.stuck.length + m.needsDate.length;
+                  return (
+                    <TabsTrigger
+                      key={value}
+                      value={value}
+                      data-testid={`manager-tab-${value}`}
+                      className="h-9 flex-none gap-2 px-3 text-sm"
                     >
-                      {count}
-                    </Badge>
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </div>
-          {managers.map((m) => {
-            const value = tabValue(m.key, m.isUnassigned);
-            return (
-              <TabsContent key={value} value={value}>
-                <ManagerList
-                  key={value}
-                  report={m}
-                  asOf={result.asOf}
-                  senderName={senderName}
-                  onOpenSettings={onOpenSettings}
-                />
-              </TabsContent>
-            );
-          })}
-        </Tabs>
+                      {m.name}
+                      <Badge
+                        variant={count > 0 ? "default" : "secondary"}
+                        aria-label={`${count} to follow up`}
+                      >
+                        {count}
+                      </Badge>
+                    </TabsTrigger>
+                  );
+                })}
+              </TabsList>
+            </div>
+            {managers.map((m) => {
+              const value = tabValue(m.key, m.isUnassigned);
+              return (
+                <TabsContent key={value} value={value}>
+                  <ManagerList
+                    key={value}
+                    report={m}
+                    asOf={result.asOf}
+                    senderName={senderName}
+                    onOpenSettings={onOpenSettings}
+                  />
+                </TabsContent>
+              );
+            })}
+          </Tabs>
+        </>
       )}
 
       <DataReport result={result} />

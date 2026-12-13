@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo } from "react";
-import { Copy, Download, Info } from "lucide-react";
+import { Copy, Download, Info, Mail } from "lucide-react";
 import { toast } from "sonner";
-import { buildEmailDraft, buildEml, type DayNumber, type ManagerReport } from "@/core";
+import { buildEmailDraft, buildEml, buildGmailComposeUrl, type DayNumber, type ManagerReport } from "@/core";
 import { Button } from "@/components/ui/button";
 import { copyText, downloadText, safeFileName } from "@/lib/download";
 
@@ -19,6 +19,29 @@ export function EmailActions({ report, asOf, senderName, onOpenSettings }: Email
     () => buildEmailDraft(report, asOf, { senderName: senderName.trim() || undefined }),
     [report, asOf, senderName],
   );
+
+  async function openGmail() {
+    const { url, bodyIncluded } = buildGmailComposeUrl(draft);
+    if (bodyIncluded) {
+      window.open(url, "_blank", "noopener");
+      toast.success(`Opened in Gmail for ${report.name}`, {
+        description: "Check it and click Send. Gmail keeps it in your Drafts until then.",
+      });
+      return;
+    }
+    // Too long for a link: fill in To and Subject, and put the text on the clipboard to paste.
+    const ok = await copyText(draft.body);
+    window.open(url, "_blank", "noopener");
+    if (ok) {
+      toast.success("Email text copied", {
+        description: "This email is too long to fill in automatically. Paste it into the Gmail window.",
+      });
+    } else {
+      toast.error("Could not copy the email text", {
+        description: "Gmail opened with the address and subject. Use \"Copy email\" and paste the text in.",
+      });
+    }
+  }
 
   async function copyBody() {
     const ok = await copyText(draft.body);
@@ -63,7 +86,11 @@ export function EmailActions({ report, asOf, senderName, onOpenSettings }: Email
         </dd>
       </dl>
       <div className="flex flex-wrap items-center gap-2">
-        <Button data-testid="copy-email" size="lg" className="h-10 px-4" onClick={copyBody}>
+        <Button data-testid="open-gmail" size="lg" className="h-10 px-4" onClick={openGmail}>
+          <Mail aria-hidden />
+          Open in Gmail
+        </Button>
+        <Button data-testid="copy-email" variant="outline" size="lg" className="h-10 px-4" onClick={copyBody}>
           <Copy aria-hidden />
           Copy email
         </Button>

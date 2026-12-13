@@ -19,3 +19,11 @@ Short log of choices and why, newest last. Each one is open to change after feed
 | **No AI at runtime** | Date arithmetic must give the same answer every time and be testable. No API key, and no applicant data sent to a model. | Can't interpret free-text notes. The export has none. |
 | **Next.js rather than a plain script** | Deployable at a URL, and the server side is ready for scheduled runs and sending emails later. | A heavier install than a single script. `npm ci && npm run dev` still takes a few minutes. |
 | **Built with a parallel agent** | I built the engine and tests while a second agent built the page against the shared `types.ts`. | I reviewed its work and fixed number formatting found by the browser tests. |
+
+## 13 Dec 2026, drafts straight into Gmail
+
+| Decision | Why | What I gave up |
+|---|---|---|
+| **"Open in Gmail" on every manager's tab** | The office manager uses Gmail, and Gmail can't open `.eml` files. A compose link opens Gmail with To, Subject and body filled in, and Gmail saves it as a draft. It needs no setup and no sign-in. | One tab per manager. If an email is too long for a link (over 6,000 characters), the body is copied for her to paste instead. |
+| **"Create all drafts in Gmail", only when a Google client ID is set** | One click saves every manager's draft in her Drafts folder through the Gmail API, straight from her browser. Our server still never sees applicant data. | Someone must create a Google OAuth client. The `gmail.compose` permission is *restricted* by Google: fine for an Internal Workspace app or 100 test users, but public use needs Google's verification. |
+| **Drafts only, never send** | She still reviews each email and clicks Send. Same as before. | No fully automatic Monday run yet. That is NOTE.md item 3. |

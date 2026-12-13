@@ -6,7 +6,7 @@
    - Is "Send Assessment" waiting on us or on the candidate?
    - Who owns the Electrician candidates?
 2. **Remove the export step.** Read candidates straight from Discovered's own data on a Monday-morning schedule, instead of the office manager downloading and uploading a spreadsheet.
-3. **Send the emails, with her approval.** Show her the drafts, then send them all with one click from a company address. Hiring manager emails would come from Discovered's user list, not from Settings.
+3. **Send the emails, with her approval.** Partly done: drafts now land in her Gmail with one click. Next is sending them all from a company address once she approves, with hiring manager emails taken from Discovered's user list instead of Settings.
 4. **Remember last week.** With stored history, the list can say "stuck for the third week running" and flag managers who never act. Escalation is where the real value is.
 5. **Measure it.** Track how many stuck candidates get unstuck within a week of the email. That tells us whether the thresholds are right.
 

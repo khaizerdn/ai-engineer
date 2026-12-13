@@ -28,6 +28,21 @@ test.describe("stuck candidates page", () => {
     await expect(page.getByTestId("stuck-row").first()).toContainText("20 days");
     await page.screenshot({ path: join(SHOTS, "02-sample-dana-wu.png"), fullPage: true });
 
+    // Without a Google client ID, only the per-manager Gmail link is offered.
+    await expect(page.getByTestId("gmail-all-drafts")).toHaveCount(0);
+
+    // "Open in Gmail" opens Gmail's compose window with the email filled in.
+    await page.context().route("https://mail.google.com/**", (route) =>
+      route.fulfill({ status: 200, contentType: "text/html", body: "<title>Gmail stub</title>" }),
+    );
+    const [gmail] = await Promise.all([page.context().waitForEvent("page"), page.getByTestId("open-gmail").first().click()]);
+    const compose = new URL(gmail.url());
+    expect(compose.origin + compose.pathname).toBe("https://mail.google.com/mail/");
+    expect(compose.searchParams.get("view")).toBe("cm");
+    expect(compose.searchParams.get("su")).toContain("Stuck candidates for Dana Wu");
+    expect(compose.searchParams.get("body")).toContain("Kai Lopez");
+    await gmail.close();
+
     await page.getByTestId("copy-email").first().click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain("Hi Dana,");
