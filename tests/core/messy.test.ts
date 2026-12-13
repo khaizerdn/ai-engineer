@@ -148,7 +148,7 @@ describe("empty and unusable files", () => {
   it("refuses an Excel file with instructions to save as CSV", () => {
     const r = runFile("samples/messy/not_a_csv.xlsx");
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.message).toMatch(/Excel.*CSV/s);
+    if (!r.ok) expect(r.message).toMatch(/Excel[\s\S]*CSV/);
   });
   it("refuses a PDF", () => {
     const pdf = new TextEncoder().encode("%PDF-1.7\n1 0 obj");
