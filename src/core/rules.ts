@@ -31,8 +31,6 @@ export const RulesSchema = z
     }),
     /** Extra header names for a customer whose export uses different column names. */
     columnAliases: z.partialRecord(FieldKeySchema, z.array(z.string())).default({}),
-    /** Hiring manager name -> email address. */
-    managerEmails: z.record(z.string(), z.string()).default({}),
   })
   .superRefine((rules, ctx) => {
     rules.statuses.forEach((s, i) => {

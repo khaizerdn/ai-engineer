@@ -1,10 +1,10 @@
-import { base64Url, buildMimeMessage, type EmailDraft } from "@/core";
+import { base64Url, buildMimeMessage, type EmailAttachment, type EmailDraft } from "@/core";
 
 /**
  * Save drafts straight into the office manager's own Gmail, from her browser.
  *
  * Turned on by setting NEXT_PUBLIC_GOOGLE_CLIENT_ID at build time. Without it the page
- * hides the button and only offers the "Open in Gmail" link, which needs no setup.
+ * hides the button and only offers the "Send in Gmail" button, which needs no setup.
  *
  * The access token lives in memory for this visit only. Nothing is stored and nothing
  * passes through our server: the browser talks to Google directly.
@@ -16,6 +16,11 @@ const GIS_SRC = "https://accounts.google.com/gsi/client";
 
 export const gmailEnabled = CLIENT_ID.length > 0;
 export const GMAIL_DRAFTS_URL = "https://mail.google.com/mail/#drafts";
+
+/** Opens one saved draft in Gmail's compose window. Falls back to the Drafts folder. */
+export function gmailDraftUrl(messageId: string): string {
+  return messageId ? `${GMAIL_DRAFTS_URL}?compose=${encodeURIComponent(messageId)}` : GMAIL_DRAFTS_URL;
+}
 
 interface TokenResponse {
   access_token?: string;
@@ -114,13 +119,14 @@ export function forgetGmailToken(): void {
   cached = null;
 }
 
-/** Save one draft in the signed-in user's Gmail. Returns the new draft's id. */
+/** Save one draft, with any attached files, in the signed-in user's Gmail. */
 export async function createGmailDraft(
   token: string,
   draft: EmailDraft,
+  attachments: EmailAttachment[] = [],
   fetcher: typeof fetch = fetch,
-): Promise<string> {
-  const raw = base64Url(buildMimeMessage(draft, { unsent: false }));
+): Promise<{ draftId: string; messageId: string }> {
+  const raw = base64Url(buildMimeMessage(draft, attachments));
   let response: Response;
   try {
     response = await fetcher("https://gmail.googleapis.com/gmail/v1/users/me/drafts", {
@@ -136,6 +142,6 @@ export async function createGmailDraft(
     throw new GmailError("Your Google sign-in expired. Click the button again to sign in.");
   }
   if (!response.ok) throw new GmailError(`Gmail refused the draft (error ${response.status}).`);
-  const data = (await response.json()) as { id?: string };
-  return data.id ?? "";
+  const data = (await response.json()) as { id?: string; message?: { id?: string } };
+  return { draftId: data.id ?? "", messageId: data.message?.id ?? "" };
 }

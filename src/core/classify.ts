@@ -103,12 +103,7 @@ export function classify(
 }
 
 /** One report per hiring manager (sorted by name), with Unassigned last. */
-export function groupByManager(classified: ClassifiedApplication[], rules: Rules): { managers: ManagerReport[]; issues: Issue[] } {
-  const emailByKey = new Map<string, string>();
-  for (const [name, email] of Object.entries(rules.managerEmails)) {
-    if (email.trim()) emailByKey.set(normalizeKey(name), email.trim());
-  }
-
+export function groupByManager(classified: ClassifiedApplication[]): { managers: ManagerReport[]; issues: Issue[] } {
   const reports = new Map<string, ManagerReport>();
   for (const a of classified) {
     let r = reports.get(a.managerKey);
@@ -116,10 +111,11 @@ export function groupByManager(classified: ClassifiedApplication[], rules: Rules
       r = {
         key: a.managerKey,
         name: a.managerKey ? a.manager : "Unassigned",
-        email: a.managerKey ? emailByKey.get(a.managerKey) ?? "" : "",
         isUnassigned: !a.managerKey,
         stuck: [],
         needsDate: [],
+        waiting: [],
+        closed: [],
         waitingCount: 0,
         closedCount: 0,
       };
@@ -133,18 +129,24 @@ export function groupByManager(classified: ClassifiedApplication[], rules: Rules
         r.needsDate.push(a);
         break;
       case "waiting":
+        r.waiting.push(a);
         r.waitingCount++;
         break;
       case "closed":
+        r.closed.push(a);
         r.closedCount++;
         break;
     }
   }
 
-  const daysOf = (a: ClassifiedApplication) => (a.verdict.kind === "stuck" ? a.verdict.days : 0);
+  const daysOf = (a: ClassifiedApplication) =>
+    a.verdict.kind === "stuck" || a.verdict.kind === "waiting" ? a.verdict.days : 0;
+  const byDays = (x: ClassifiedApplication, y: ClassifiedApplication) => daysOf(y) - daysOf(x) || x.name.localeCompare(y.name);
   for (const r of reports.values()) {
-    r.stuck.sort((x, y) => daysOf(y) - daysOf(x) || x.name.localeCompare(y.name));
+    r.stuck.sort(byDays);
+    r.waiting.sort(byDays);
     r.needsDate.sort((x, y) => x.name.localeCompare(y.name));
+    r.closed.sort((x, y) => x.name.localeCompare(y.name));
   }
 
   const managers = [...reports.values()].sort((a, b) => {

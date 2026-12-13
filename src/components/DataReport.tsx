@@ -3,6 +3,7 @@ import type { AnalysisResult, FieldKey, Issue, Reconciliation } from "@/core/typ
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { num, plural, rowList } from "@/lib/text";
+import { cn } from "@/lib/utils";
 
 const FIELD_LABELS: Record<FieldKey, string> = {
   name: "candidate name",
@@ -63,7 +64,7 @@ export function IssueList({ issues }: { issues: Issue[] }) {
   );
 }
 
-export function DataReport({ result }: { result: AnalysisResult }) {
+export function DataReport({ result, className }: { result: AnalysisResult; className?: string }) {
   const { issues, reconciliation: r, columns, dateOrder } = result;
   const used = (Object.entries(columns.fields) as [FieldKey, number][])
     .filter(([, index]) => index !== undefined)
@@ -71,7 +72,7 @@ export function DataReport({ result }: { result: AnalysisResult }) {
     .map(([field, index]) => ({ field, header: columns.headers[index] ?? "" }));
 
   return (
-    <Card id="data-report" data-testid="data-report" className="scroll-mt-6 print:hidden">
+    <Card id="data-report" data-testid="data-report" className={cn("scroll-mt-6 print:hidden", className)}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           About this file

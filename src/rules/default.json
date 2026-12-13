@@ -66,6 +66,5 @@
     "reason": "In the same status for more than a week (status not recognised)",
     "nextAction": "Check this candidate in Discovered and move them on"
   },
-  "columnAliases": {},
-  "managerEmails": {}
+  "columnAliases": {}
 }

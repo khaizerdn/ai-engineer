@@ -33,7 +33,7 @@ A candidate is **stuck** when the next step is ours (the company's), and it has 
 ## Done means
 
 1. The office manager opens a web page, drops in the weekly CSV export, and gets one list per hiring manager. Each list shows every stuck candidate, why they are stuck, how many days they have waited, and the next action.
-2. Each list comes with an email draft that is ready to open in Gmail, copy, or download, and send.
+2. Each list comes with an email draft that is ready to open in Gmail and send, and the list itself can be downloaded as a single web page (with the same filters) to attach.
 3. **Nothing is dropped silently.** Every row ends up in exactly one place:
    - a hiring manager's list
    - the "not stuck" count
@@ -57,7 +57,7 @@ A candidate is **stuck** when the next step is ours (the company's), and it has 
 2. Does **Send Assessment** mean "we need to send it" or "we sent it, waiting for the candidate"?
 3. Who owns the **Electrician** candidates? None of them has a hiring manager in the export.
 4. **Calendar days or working days?** Are 2 and 3 days right for "nobody called" and "never booked"?
-5. Where do the hiring managers' **email addresses** come from? The export does not have them.
+5. Where do the hiring managers' **email addresses** come from? The export has only their names (the Email column is the candidate's). Can the Discovered export include a **Hiring Manager Email** column? Then the To: line could be filled in for her instead of typed each week.
 6. Is the export **last week's applicants only**, or everyone still open? Someone stuck for a month may not be in a "last week" export at all.
 7. When the same candidate appears twice for the same job with different statuses, which one is right? The most recent date is my assumption.
 8. Should **Offer Sent** with no answer count as stuck, and after how long?

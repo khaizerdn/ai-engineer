@@ -107,14 +107,15 @@ export interface ManagerReport {
   key: string;
   /** Display name, or "Unassigned". */
   name: string;
-  /** Email address from settings, or "" if not set. */
-  email: string;
   isUnassigned: boolean;
   /** Stuck candidates, longest wait first. */
   stuck: ClassifiedApplication[];
   /** Open candidates with no usable Status Date. */
   needsDate: ClassifiedApplication[];
-  /** Open candidates still inside their time limit. */
+  /** Open candidates still inside their time limit, longest wait first. */
+  waiting: ClassifiedApplication[];
+  /** Rejected, hired or withdrawn. */
+  closed: ClassifiedApplication[];
   waitingCount: number;
   closedCount: number;
 }
@@ -163,7 +164,10 @@ export interface AnalysisFailure {
 export type AnalysisOutcome = AnalysisResult | AnalysisFailure;
 
 export interface EmailDraft {
-  to: string;
-  subject: string;
+  /** A short subject line. The recipient is typed in the mail program. */
+  subject?: string;
+  /** The email as plain text. */
   body: string;
+  /** The same email formatted, with one table per type, for pasting into Gmail. */
+  html?: string;
 }

@@ -93,3 +93,18 @@ describe("the customer's sample export", () => {
     expect(days).toEqual([...days].sort((a, b) => b - a));
   });
 });
+
+describe("every application is listed somewhere", () => {
+  const r = ok(runFile("samples/sample_export.csv"));
+  it("lists waiting and closed candidates, matching the counts", () => {
+    for (const m of r.managers) {
+      expect(m.waiting).toHaveLength(m.waitingCount);
+      expect(m.closed).toHaveLength(m.closedCount);
+    }
+    const listed = r.managers.reduce((n, m) => n + m.stuck.length + m.needsDate.length + m.waiting.length + m.closed.length, 0);
+    expect(listed).toBe(r.reconciliation.applications);
+    const mike = r.managers.find((m) => m.name === "Mike Torres")!;
+    expect(mike.closed.map((a) => a.name)).toEqual(["Eli Santos", "Fay Lopez", "Jade Lee"]);
+    expect(mike.waiting.map((a) => a.name)).toContain("Pia Kim");
+  });
+});

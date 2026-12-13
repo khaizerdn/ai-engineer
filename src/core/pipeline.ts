@@ -95,7 +95,7 @@ export function analyzeText(text: string, fileName: string, opts: AnalyzeOptions
   const deduped = dedupe(normalized.rows);
   const dateProblems = new Map(normalized.rows.map((r) => [r.row, r.dateProblem]));
   const classified = classify(deduped.applications, opts.rules, opts.asOf, dateProblems);
-  const grouped = groupByManager(classified.classified, opts.rules);
+  const grouped = groupByManager(classified.classified);
 
   const issues: Issue[] = [
     ...mapped.issues,

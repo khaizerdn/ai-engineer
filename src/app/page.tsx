@@ -5,8 +5,6 @@ import { OctagonX } from "lucide-react";
 import { toast } from "sonner";
 import {
   analyzeFile,
-  dayFromISO,
-  dayToISO,
   todayDay,
   type AnalysisFailure,
   type AnalysisOutcome,
@@ -20,8 +18,6 @@ import { SettingsSheet } from "@/components/SettingsSheet";
 import { UploadDropzone } from "@/components/UploadDropzone";
 import { applySettings, loadSettings, saveSettings, type Settings } from "@/lib/settings";
 
-/** The Monday the sample file was exported. */
-const SAMPLE_AS_OF = "2026-11-30";
 const SAMPLE_URL = "/sample_export.csv";
 
 interface LoadedFile {
@@ -44,7 +40,7 @@ function unexpectedFailure(fileName: string): AnalysisFailure {
 
 export default function Home() {
   const [file, setFile] = useState<LoadedFile | null>(null);
-  const [asOfText, setAsOfText] = useState("");
+  // Days waiting are always counted up to today, on this computer's clock.
   const [asOf, setAsOf] = useState<DayNumber | null>(null);
   // Only read on the computer; the start screen does not show settings, so there is no flash.
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
@@ -65,17 +61,16 @@ export default function Home() {
     }
   }, [file, asOf, rules]);
 
-  function load(bytes: Uint8Array, fileName: string, day: DayNumber) {
+  function load(bytes: Uint8Array, fileName: string) {
     setFile((prev) => ({ bytes, fileName, loadId: (prev?.loadId ?? 0) + 1 }));
-    setAsOf(day);
-    setAsOfText(dayToISO(day));
+    setAsOf(todayDay());
   }
 
   async function handleFile(picked: File) {
     setBusy(true);
     try {
       const bytes = new Uint8Array(await picked.arrayBuffer());
-      load(bytes, picked.name, todayDay());
+      load(bytes, picked.name);
     } catch {
       toast.error("Could not open that file", {
         description: "It may have been moved or still be downloading. Please try again.",
@@ -91,18 +86,12 @@ export default function Home() {
       const response = await fetch(SAMPLE_URL);
       if (!response.ok) throw new Error(String(response.status));
       const bytes = new Uint8Array(await response.arrayBuffer());
-      load(bytes, "sample_export.csv", dayFromISO(SAMPLE_AS_OF)!);
+      load(bytes, "sample_export.csv");
     } catch {
       toast.error("Could not load the sample file", { description: "Please refresh the page and try again." });
     } finally {
       setBusy(false);
     }
-  }
-
-  function handleAsOfText(value: string) {
-    setAsOfText(value);
-    const day = dayFromISO(value);
-    if (day !== null) setAsOf(day);
   }
 
   function updateSettings(next: Settings) {
@@ -113,12 +102,11 @@ export default function Home() {
   function reset() {
     setFile(null);
     setAsOf(null);
-    setAsOfText("");
     setSettingsOpen(false);
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12 print:max-w-none print:p-0">
+    <main className={outcome?.ok ? "flex w-full flex-1 flex-col print:p-0" : "mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-12 print:max-w-none print:p-0"}>
       {!outcome && (
         <div className="flex flex-1 items-center">
           <UploadDropzone onFile={handleFile} onTrySample={handleTrySample} busy={busy} />
@@ -154,16 +142,12 @@ export default function Home() {
           <ResultsView
             key={file?.loadId}
             result={outcome}
-            senderName={settings.senderName}
-            asOfText={asOfText}
-            onAsOfTextChange={handleAsOfText}
             onOpenSettings={() => setSettingsOpen(true)}
             onLoadAnother={reset}
           />
           <SettingsSheet
             open={settingsOpen}
             onOpenChange={setSettingsOpen}
-            managerNames={outcome.managers.filter((m) => !m.isUnassigned).map((m) => m.name)}
             settings={settings}
             onChange={updateSettings}
           />

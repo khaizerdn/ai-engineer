@@ -3,15 +3,29 @@
 import { useState } from "react";
 import { Loader2, MailPlus } from "lucide-react";
 import { toast } from "sonner";
-import { buildEmailDraft, type DayNumber, type ManagerReport } from "@/core";
+import {
+  buildEmailDraft,
+  buildHtmlReport,
+  HTML_MIME,
+  htmlFileName,
+  type ReportFilter,
+  type ClassifiedApplication,
+  type DayNumber,
+  type ManagerReport,
+} from "@/core";
 import { Button } from "@/components/ui/button";
 import { createGmailDraft, GMAIL_DRAFTS_URL, GmailError, requestGmailToken } from "@/lib/gmail";
 import { plural } from "@/lib/text";
 
 interface GmailAllDraftsProps {
   managers: ManagerReport[];
+  /** The table rows for one manager, with the type filter on screen applied. Listed in the email. */
+  rowsFor: (manager: ManagerReport) => ClassifiedApplication[];
   asOf: DayNumber;
-  senderName: string;
+  /** Start of each file name, e.g. "Stuck candidates". */
+  fileLabel: string;
+  /** The type filter on screen; each attached page opens on it. */
+  filter: ReportFilter;
 }
 
 function message(error: unknown): string {
@@ -19,14 +33,15 @@ function message(error: unknown): string {
 }
 
 /** One click: a draft for every manager with someone to follow up, saved in the user's own Gmail. */
-export function GmailAllDrafts({ managers, asOf, senderName }: GmailAllDraftsProps) {
+export function GmailAllDrafts({ managers, rowsFor, asOf, fileLabel, filter }: GmailAllDraftsProps) {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const withWork = managers.filter((m) => m.stuck.length + m.needsDate.length > 0);
 
   async function createAll() {
     const drafts = withWork.map((m) => ({
+      manager: m,
       name: m.name,
-      draft: buildEmailDraft(m, asOf, { senderName: senderName.trim() || undefined }),
+      draft: buildEmailDraft(m, rowsFor(m), { asOf }),
     }));
     if (!drafts.length) return;
 
@@ -40,13 +55,13 @@ export function GmailAllDrafts({ managers, asOf, senderName }: GmailAllDraftsPro
 
     const failed: { name: string; reason: string }[] = [];
     let saved = 0;
-    let noAddress = 0;
     setProgress({ done: 0, total: drafts.length });
-    for (const [i, { name, draft }] of drafts.entries()) {
+    for (const [i, { manager, name, draft }] of drafts.entries()) {
       try {
-        await createGmailDraft(token, draft);
+        const html = buildHtmlReport({ title: `Stuck candidates – ${name}`, asOf, managers: [manager], initialFilter: filter });
+        const data = new TextEncoder().encode(html);
+        await createGmailDraft(token, draft, [{ fileName: htmlFileName(name, asOf, fileLabel), mimeType: HTML_MIME, data }]);
         saved++;
-        if (!draft.to.trim()) noAddress++;
       } catch (error) {
         failed.push({ name, reason: message(error) });
       }
@@ -55,20 +70,17 @@ export function GmailAllDrafts({ managers, asOf, senderName }: GmailAllDraftsPro
     setProgress(null);
 
     const openDrafts = { label: "Open Gmail drafts", onClick: () => window.open(GMAIL_DRAFTS_URL, "_blank", "noopener") };
-    const addressNote =
-      noAddress > 0
-        ? ` ${plural(noAddress, "draft")} ${noAddress === 1 ? "has" : "have"} no To: address yet; fill ${noAddress === 1 ? "it" : "them"} in before sending.`
-        : "";
+    const addressNote = " Add the recipient to each one before sending.";
 
     if (!failed.length) {
       toast.success(`${plural(saved, "draft")} saved in your Gmail`, {
-        description: `Check each one and click Send.${addressNote}`,
+        description: `Each has the manager's list attached as a page to open in a browser. Check each one and click Send.${addressNote}`,
         action: openDrafts,
         duration: 15000,
       });
     } else {
       toast.error(`Saved ${saved} of ${drafts.length} drafts`, {
-        description: `Not saved: ${failed.map((f) => f.name).join(", ")}. ${failed[0].reason} You can use "Open in Gmail" on ${failed.length === 1 ? "that tab" : "those tabs"}.${addressNote}`,
+        description: `Not saved: ${failed.map((f) => f.name).join(", ")}. ${failed[0].reason} You can use "Send in Gmail" on ${failed.length === 1 ? "that tab" : "those tabs"}.${addressNote}`,
         action: saved > 0 ? openDrafts : undefined,
         duration: 20000,
       });

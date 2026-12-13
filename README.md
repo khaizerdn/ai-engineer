@@ -4,7 +4,7 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 
 **Live page:** _(add the Vercel link here after deploying)_
 
-![Results for the sample file](evidence/screenshots/02-sample-dana-wu.png)
+![Results for the sample file](evidence/screenshots/02-sample-all.png)
 
 ---
 
@@ -12,24 +12,23 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 
 1. In Discovered, export last week's applicants as a **CSV** file.
 2. Open the Stuck candidates page and drag the file onto it, or click **Choose CSV file**.
-3. Read the line at the top, for example: *"21 stuck candidates across 2 hiring managers."*
-4. Click each hiring manager's tab. For each one:
-   - Check the list. It shows who is stuck, why, how many days they have waited, and what to do next.
-   - Click **Open in Gmail**. Gmail opens with the email already addressed and written. Check it and click Send. Until you do, Gmail keeps it in your Drafts.
-   - Not on Gmail? Click **Copy email** and paste it into a new email, or click **Download draft** and open the file in Outlook or Apple Mail.
-   - If the page shows **Create all drafts in Gmail** above the tabs, one click saves every manager's email in your Gmail Drafts at once (see the optional setup below).
-5. Open the **Unassigned** tab. These candidates have no hiring manager in Discovered, so handle them yourself or forward them.
-6. Glance at **About this file** at the bottom. It lists anything odd in the export (missing dates, duplicate rows, and so on) and what the page did about it.
+3. The table opens on every candidate in the file, stuck ones first. The buttons above it filter what you see: **All** (the default), **Stuck**, **No status date**, **Within limit** and **Closed**. The number next to each name in the **Hiring manager** dropdown is how many candidates need action.
+4. Pick each hiring manager from the **Hiring manager** dropdown. For each one:
+   - Check the table. Each row is one candidate: job, status, how many days they have waited, the next action and why.
+   - Click **Send in Gmail**. Gmail opens a new email with a short subject ("Stuck candidates – Mon 30 Nov 2026") and the text already written, in one section per type in view (Stuck, No status date, and so on). Type the manager's address, check it and click Send. Until you do, Gmail keeps it in your Drafts.
+   - Want only the stuck candidates in the email? Click **Stuck** before **Send in Gmail**: the email lists exactly what the table shows.
+   - A manager with a very long list: a Gmail link can only hold so much, so the email lists the most urgent candidates first and says how many more there are. The full list downloads as a web page at the same moment; drag it from your downloads into the email.
+   - With the optional Gmail setup below, the email is saved as a Gmail draft with a proper table for each section.
+   - **Download page** saves one web page (`.html`) with the same filters and table as this screen, for the manager you picked (or everyone, with **All managers**). It opens in any browser, works offline, and opens on the filter you had picked.
+   - If the page shows **Create all drafts in Gmail** above the table, one click saves every manager's email in your Gmail Drafts at once (see the optional setup below).
+5. Pick **Unassigned** from the dropdown. These candidates have no hiring manager in Discovered, so handle them yourself or forward them.
+6. The **Notes** column flags odd rows: a status the page doesn't recognise, a date it can't read, or duplicate rows merged into one. The gear icon opens **Settings**; the upload icon loads another file.
 
 **Your file stays on your computer.** The page reads it in your browser. Nothing is uploaded or saved anywhere else. The emails go only to your own Gmail, and only when you click a Gmail button.
 
-### Once, the first time
+### Optional: drafts saved straight to Gmail
 
-Click **Settings** and type in each hiring manager's email address and your name. The page remembers them on this computer, so every email draft is addressed and signed for you after that.
-
-### Optional: save all drafts to Gmail in one click
-
-Done once by whoever deploys the page. Without it, everything still works and **Open in Gmail** is offered on each tab.
+Done once by whoever deploys the page. It makes **Send in Gmail** save the formatted email as a draft with the page attached (any number of candidates), and adds **Create all drafts in Gmail**: one click saves a draft for every manager, each with their own page attached. Without it, everything still works: **Send in Gmail** opens the email as plain text, because that's all a Gmail link can carry.
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Gmail API**.
 2. Set up the **OAuth consent screen**. Use **Internal** if the office manager is on the company's Google Workspace. Otherwise use **External** in testing mode and add her Gmail address as a test user.
@@ -71,14 +70,14 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000 and click **Try the sample file**. The sample was exported on Monday 30 Nov 2026, so the page counts days up to that date. Your own files count up to today.
+Open http://localhost:3000 and click **Try the sample file**. Days waiting are always counted up to today. The sample was exported on Monday 30 Nov 2026, so most of its candidates show as stuck.
 
 Other files to try are in [samples/messy/](samples/messy/), plus [samples/large_12000.csv](samples/large_12000.csv) for size.
 
 ### Tests
 
 ```bash
-npm test                      # 79 engine tests: sample results and every messy case
+npm test                      # 94 engine tests: sample results, messy cases, email, exported page and spreadsheet
 npx playwright install chromium
 npm run test:e2e              # 7 browser tests on a production build; saves screenshots to evidence/
 ```
@@ -102,7 +101,10 @@ Choices and trade-offs are in [DECISIONS.md](DECISIONS.md). What I would build n
 | `src/core/normalize.ts` | Cleans cells, reads dates, decides month-first or day-first per file |
 | `src/core/dedupe.ts` | Exact duplicates, disagreeing rows, same person on several jobs |
 | `src/core/classify.ts` | Stuck or not, days waiting, grouping by manager |
-| `src/core/email.ts` | Email text, `.eml` draft files, Gmail compose links and Gmail API messages |
+| `src/core/email.ts` | Email text, Gmail compose links and Gmail API messages (with attachments) |
+| `src/core/table.ts` | What each table column says, shared by the page and the spreadsheet |
+| `src/core/html-report.ts` | The exported page: one self-contained `.html` file with the filters and table, no libraries |
+| `src/core/xlsx.ts` | Small `.xlsx` writer: one sheet, text and numbers, no dependencies (no longer used by the page) |
 | `src/lib/gmail.ts` | Google sign-in and saving drafts to Gmail, in the browser |
 | `src/components/` | The page |
 | `tests/core/`, `tests/e2e/` | Engine tests and browser tests |

@@ -1,14 +1,14 @@
-# npm run test:e2e  (2026-12-13 12:10)
+# npm run test:e2e  (2026-12-13 19:01)
 
 Running 7 tests using 1 worker
 
-  ✓  1 [chromium] › tests/e2e/app.spec.ts:16:3 › stuck candidates page › sample file: one list per manager, copy and download the email (1.3s)
-  ✓  2 [chromium] › tests/e2e/app.spec.ts:68:3 › stuck candidates page › messy file: lists still appear and every problem is explained (301ms)
-  ✓  3 [chromium] › tests/e2e/app.spec.ts:78:3 › stuck candidates page › columns in another order with extra columns (283ms)
-  ✓  4 [chromium] › tests/e2e/app.spec.ts:85:3 › stuck candidates page › empty file says there is nothing to send (245ms)
-  ✓  5 [chromium] › tests/e2e/app.spec.ts:91:3 › stuck candidates page › an Excel file gets a plain-English explanation (176ms)
-  ✓  6 [chromium] › tests/e2e/app.spec.ts:97:3 › stuck candidates page › a missing column gets a plain-English explanation (177ms)
-12,000-row file shown in 220 ms
-  ✓  7 [chromium] › tests/e2e/app.spec.ts:103:3 › stuck candidates page › 12,000-row file loads and stays usable (319ms)
+  ✓  1 [chromium] › tests/e2e/app.spec.ts:16:3 › stuck candidates page › sample file: one table, manager dropdown, type filter, Gmail and exported page (2.7s)
+  ✓  2 [chromium] › tests/e2e/app.spec.ts:148:3 › stuck candidates page › messy file: the table still appears and odd rows are flagged (262ms)
+  ✓  3 [chromium] › tests/e2e/app.spec.ts:159:3 › stuck candidates page › columns in another order with extra columns (312ms)
+  ✓  4 [chromium] › tests/e2e/app.spec.ts:166:3 › stuck candidates page › empty file says there is nothing to send (209ms)
+  ✓  5 [chromium] › tests/e2e/app.spec.ts:172:3 › stuck candidates page › an Excel file gets a plain-English explanation (247ms)
+  ✓  6 [chromium] › tests/e2e/app.spec.ts:178:3 › stuck candidates page › a missing column gets a plain-English explanation (197ms)
+12,000-row file shown in 294 ms
+  ✓  7 [chromium] › tests/e2e/app.spec.ts:184:3 › stuck candidates page › 12,000-row file loads and stays usable (455ms)
 
-  7 passed (8.4s)
+  7 passed (10.4s)

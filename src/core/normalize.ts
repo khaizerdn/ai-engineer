@@ -122,7 +122,7 @@ export function normalizeRows(
       level: "warning",
       code: "ambiguous-date-order",
       message: `${decision.ambiguousCount} ${decision.ambiguousCount === 1 ? "date" : "dates"} like 03/04/2026 could be read as month-first or day-first, and the file gives no clue which.`,
-      action: `Assumed ${decision.order === "MDY" ? "month-first (03/04 = 4 March)" : "day-first (03/04 = 3 April)"}. You can change this in Settings.`,
+      action: `Assumed ${decision.order === "MDY" ? "month-first (03/04 = 4 March)" : "day-first (03/04 = 3 April)"}.`,
     });
   }
 
