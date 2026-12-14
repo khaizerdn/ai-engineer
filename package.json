@@ -13,6 +13,7 @@
     "test:e2e": "playwright test",
     "make:large": "tsx scripts/make-large-file.ts 12000 samples/large_12000.csv",
     "build:viewer": "node scripts/build-viewer.mjs",
+    "readme:images": "playwright test -c playwright.readme.config.ts",
     "test:walkthrough": "tsx scripts/write-test-plan.ts && bash -o pipefail -c 'playwright test -c playwright.walkthrough.config.ts 2>&1 | tee evidence/walkthrough-tests.txt'"
   },
   "dependencies": {

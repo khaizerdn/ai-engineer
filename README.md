@@ -15,7 +15,7 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 | 3 | **Evidence I checked my own work** | [evidence/](evidence/): [unit tests](evidence/unit-tests.txt), [browser tests](evidence/browser-tests.txt), [screenshots](evidence/screenshots/) of normal and messy input |
 | 4 | **Raw agent session logs** | [agent-logs/](agent-logs/) |
 | 5 | **Short note:** what I'd build next, and what's reusable | [NOTE.md](NOTE.md) |
-| 6 | **Setup video,** GitHub and website | [Setup video and links](#setup-video-and-links) |
+| 6 | **Setup video,** GitHub and website | [Watch the setup video](https://drive.google.com/file/d/1L2DMs5EspQ6jRSFL1UppmfLVMY2yeWfr/view?usp=sharing) (Google Drive, 8:53). GitHub and website: [Setup video and links](#setup-video-and-links) |
 
 ---
 
@@ -24,25 +24,58 @@ Turn the weekly applicant export from Discovered into each hiring manager's list
 The numbers on the pictures match the steps below.
 
 1. In Discovered, export last week's applicants as a **CSV** file.
+
+   ![The weekly export from Discovered, a CSV file with one row per applicant](docs/images/monday-1-export.png)
+
 2. Open the Stuck candidates page and drag the file onto it, or click **Choose CSV file**.
 
-   ![The start page: drag the CSV onto the box, or click Choose CSV file](docs/images/monday-1-upload.png)
+   ![The start page: drag the CSV onto the box, or click Choose CSV file](docs/images/monday-2-upload.png)
 
 3. The table opens on every candidate in the file, stuck ones first. The buttons above it filter what you see: **All** (the default), **Stuck**, **No status date**, **Within limit** and **Closed**, and the **Hiring manager** dropdown narrows it to one manager. The search box under them finds candidates by anything in their row (name, email, job, status, next action…); every word typed must match. The search only changes what you see: emails and downloads still cover the manager and filter you picked.
 
-   ![The results screen: the hiring manager dropdown, the filters, the search box, Download page and Send in Gmail, Settings and Load another file, and one candidate row](docs/images/monday-2-results.png)
+   ![The results screen: the filters, the search box, and stuck candidates at the top of the table](docs/images/monday-3-results.png)
 
-4. Pick each hiring manager from the **Hiring manager** dropdown. For each one:
+4. Pick each hiring manager from the **Hiring manager** dropdown.
+
+   ![The Hiring manager dropdown open: All managers, Dana Wu, Mike Torres, Unassigned](docs/images/monday-4-manager.png)
+
+   For each one:
    - Check the table. Each row is one candidate: job, status, how many days they have waited, the next action and why.
+
+     ![Dana Wu's candidates, with Download page and Send in Gmail](docs/images/monday-4-send.png)
+
    - Click **Send in Gmail**. Gmail opens a new email with a short subject ("Stuck candidates – Mon 30 Nov 2026") and a summary already written: how many candidates are stuck (and the longest wait), how many have no status date, are within their limit or are closed, and what the stuck ones are waiting at. No candidate is named in the email.
-   - The list itself downloads as a web page at the same moment. Drag it from your downloads into the email, type the manager's address, check it and click Send. Until you do, Gmail keeps it in your Drafts.
+
+     ![The email Gmail opens with: subject and summary written, the downloaded page to attach](docs/images/monday-4-email.png)
+
+   - The list itself downloads as a web page at the same moment. Drag it from your downloads into the email, type the manager's address, check it and click Send. Until you do, Gmail keeps it in your Drafts. This is what the manager sees when they open it:
+
+     ![The downloaded page for Dana Wu: the same filters and table, without the buttons](docs/images/monday-4-page.png)
+
    - Want the summary to cover only the stuck candidates? Click **Stuck** before **Send in Gmail**: it counts exactly what the table shows.
    - With the optional Gmail setup below, the email is saved as a Gmail draft with a proper table for each section.
    - **Download page** saves this screen as one web page (`.html`) for the manager you picked (or everyone, with **All managers**). It is the same screen, not a copy of it: the same filters, table and candidate details, without the buttons. It opens in any browser, works offline, and opens where you were.
    - If the page shows **Create all drafts in Gmail** above the table, one click saves every manager's email in your Gmail Drafts at once (see the optional setup below).
+
 5. Pick **Unassigned** from the dropdown. These candidates have no hiring manager in Discovered, so handle them yourself or forward them.
-6. The **About this file** line above the table says what happened to every row, for example "9 rows: 6 candidates · 2 blank rows skipped · 1 row with no name or email left out (row 4)". "Every row accounted for" means nothing went missing. **Details** lists every note about the file, with the row numbers to look at in the spreadsheet.
+
+   ![The Unassigned list: candidates with no hiring manager](docs/images/monday-5-unassigned.png)
+
+6. The **About this file** line above the table says what happened to every row, for example "9 rows: 6 candidates · 2 blank rows skipped · 1 row with no name or email left out (row 4)". "Every row accounted for" means nothing went missing.
+
+   ![The About this file line and the Details link](docs/images/monday-6-about.png)
+
+   **Details** lists every note about the file, with the row numbers to look at in the spreadsheet.
+
+   ![The Details window: each note, what the page did about it, and the spreadsheet row](docs/images/monday-6-details.png)
+
 7. The **Notes** column flags odd rows: a status the page doesn't recognise, a date it can't read, or duplicate rows merged into one. The gear icon opens **Settings**; the upload icon loads another file.
+
+   ![An odd row flagged, and the Settings and Load another file icons](docs/images/monday-7-flags.png)
+
+   In **Settings** you can change how many days each status may wait before it counts as stuck.
+
+   ![Settings: the number of days before each status counts as stuck](docs/images/monday-7-settings.png)
 
 **Your file stays on your computer.** The page reads it in your browser. Nothing is uploaded or saved anywhere else. The emails go only to your own Gmail, and only when you click a Gmail button.
 
@@ -140,6 +173,6 @@ Choices and trade-offs are in [DECISIONS.md](DECISIONS.md). What I would build n
 
 ## Setup video and links
 
-- Setup video: _(add the link here)_
+- Setup video: https://drive.google.com/file/d/1L2DMs5EspQ6jRSFL1UppmfLVMY2yeWfr/view?usp=sharing
 - GitHub: https://github.com/khaizerdn
 - Website: https://khaizerdn.com
